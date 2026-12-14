@@ -825,3 +825,17 @@ body {
     display: none;
   }
 }
+
+.error-alert {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.error-alert.hidden {
+  display: none;
+}

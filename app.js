@@ -93,22 +93,53 @@ function boot() {
   switchScreen("start");
 }
 
+const startErrorBox = document.getElementById("start-error-box");
+
+function showStartError(msg) {
+  if (!startErrorBox) {
+    alert(msg);
+    return;
+  }
+  startErrorBox.textContent = msg;
+  startErrorBox.classList.remove("hidden");
+}
+
+function clearStartError() {
+  if (startErrorBox) {
+    startErrorBox.textContent = "";
+    startErrorBox.classList.add("hidden");
+  }
+}
+
 dom.form.addEventListener("submit", (e) => {
   e.preventDefault();
-  state = {
-    participant: {
-      nama: dom.inputNama.value.trim(),
-      kontak: dom.inputKontak.value.trim(),
-      instansi: dom.inputInstansi.value.trim() || "-"
-    },
-    currentIndex: 0,
-    answers: {},
-    doubts: {},
-    remainingSeconds: CONFIG.EXAM_DURATION_MINUTES * 60,
-    finished: false
-  };
-  persistState();
-  enterExam();
+  clearStartError();
+
+  if (typeof TKP_QUESTIONS === "undefined" || !Array.isArray(TKP_QUESTIONS) || TKP_QUESTIONS.length === 0) {
+    showStartError(
+      "Bank soal (questions.js) belum terbaca oleh browser. Pastikan file questions.js sudah ter-upload di folder utama GitHub dan lakukan Hard Refresh (Ctrl+F5 / Cmd+Shift+R)."
+    );
+    return;
+  }
+
+  try {
+    state = {
+      participant: {
+        nama: dom.inputNama.value.trim(),
+        kontak: dom.inputKontak.value.trim(),
+        instansi: dom.inputInstansi.value.trim() || "-"
+      },
+      currentIndex: 0,
+      answers: {},
+      doubts: {},
+      remainingSeconds: CONFIG.EXAM_DURATION_MINUTES * 60,
+      finished: false
+    };
+    persistState();
+    enterExam();
+  } catch (err) {
+    showStartError("Terjadi kendala saat memulai ujian: " + (err && err.message ? err.message : String(err)));
+  }
 });
 
 function enterExam() {
