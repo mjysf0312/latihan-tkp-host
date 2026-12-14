@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi CAT TKP HOTS SKD Terbaru — 45 Soal | 60 Menit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- jsPDF & jsPDF-AutoTable untuk ekspor Pembahasan PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+  <!-- ==================== 1. HALAMAN AWAL ==================== -->
+  <section id="start-screen" class="screen active">
+    <div class="start-wrapper">
+      <div class="brand-header">
+        <span class="pill-tag">CAT SKD TERBARU • 6 ASPEK BKN</span>
+        <h1>Latihan TKP HOTS</h1>
+        <p class="lead">45 soal skenario panjang berbasis situasi kerja nyata • Durasi 60 menit • Pembahasan PDF &amp; Rekap Google Sheets</p>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-val">45</div>
+          <div class="metric-lbl">Soal HOTS</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">60m</div>
+          <div class="metric-lbl">Waktu Ujian</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">225</div>
+          <div class="metric-lbl">Skor Maksimal</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">166</div>
+          <div class="metric-lbl">Passing Grade</div>
+        </div>
+      </div>
+
+      <form id="participant-form" class="card start-card">
+        <h2 class="card-title">Data Peserta</h2>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="input-nama">Nama Lengkap <span class="req">*</span></label>
+            <input type="text" id="input-nama" placeholder="Contoh: Rina Kusuma" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="input-kontak">Email / WhatsApp <span class="req">*</span></label>
+            <input type="text" id="input-kontak" placeholder="Contoh: rina@email.com / 0812xxxx" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="input-instansi">Instansi / Formasi Tujuan <span class="opt">(Opsional)</span></label>
+          <input type="text" id="input-instansi" placeholder="Contoh: Pemprov / Kementerian / Umum" />
+        </div>
+
+        <div class="callout">
+          <div class="callout-title">Ketentuan &amp; Pintasan Keyboard</div>
+          <ul>
+            <li>Setiap opsi (A–E) memiliki bobot skor <strong>1–5</strong>; soal kosong bernilai <strong>0</strong>.</li>
+            <li>Gunakan tombol <strong>A–E</strong> (atau <strong>1–5</strong>) untuk memilih jawaban dan panah <strong>← / →</strong> untuk berpindah soal.</li>
+            <li>Setelah ujian selesai, nilai otomatis dikirim ke <strong>Google Sheets</strong> dan <strong>Pembahasan PDF</strong> siap diunduh.</li>
+          </ul>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Mulai Simulasi (60 Menit)</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 2. HALAMAN UJIAN CAT ==================== -->
+  <section id="exam-screen" class="screen">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="logo-mark">CAT TKP</span>
+        <span id="header-participant" class="user-chip">Peserta</span>
+      </div>
+
+      <div class="topbar-center">
+        <div class="prog-meta">
+          <span id="progress-text">0 / 45 Terjawab</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="prog-track">
+          <div id="progress-bar-fill" class="prog-fill"></div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="timer-box" class="timer-pill" aria-live="polite">60:00</div>
+        <button type="button" id="btn-finish-top" class="btn btn-danger btn-compact">Selesai</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <article class="card question-card">
+        <div class="q-header">
+          <span id="q-number-badge" class="q-num">Soal 1 / 45</span>
+          <span id="q-aspek-badge" class="aspek-chip">Pelayanan Publik</span>
+        </div>
+
+        <div id="question-text" class="q-body"></div>
+
+        <div id="options-container" class="options-list" role="radiogroup"></div>
+
+        <div class="q-footer">
+          <button type="button" id="btn-prev" class="btn btn-ghost">← Sebelumnya</button>
+          <button type="button" id="btn-doubt" class="btn btn-amber">Ragu-ragu</button>
+          <button type="button" id="btn-next" class="btn btn-primary">Selanjutnya →</button>
+        </div>
+      </article>
+
+      <aside class="card sidebar-card">
+        <div class="sidebar-head">
+          <h3>Daftar Nomor</h3>
+          <span id="doubt-counter" class="muted-sm">0 ragu</span>
+        </div>
+
+        <div id="question-grid" class="num-grid"></div>
+
+        <div class="legend-grid">
+          <span><i class="swatch s-ans"></i>Terjawab</span>
+          <span><i class="swatch s-dbt"></i>Ragu-ragu</span>
+          <span><i class="swatch s-emp"></i>Kosong</span>
+          <span><i class="swatch s-cur"></i>Aktif</span>
+        </div>
+
+        <button type="button" id="btn-finish-side" class="btn btn-danger btn-full mt-16">
+          Kumpulkan Jawaban
+        </button>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ==================== 3. HALAMAN HASIL & PEMBAHASAN ==================== -->
+  <section id="result-screen" class="screen">
+    <div class="result-wrap">
+      <div class="card summary-card">
+        <div class="summary-top">
+          <div>
+            <span class="pill-tag">REKAP HASIL UJIAN</span>
+            <h2 id="res-nama">Nama Peserta</h2>
+            <p id="res-meta" class="muted-sm"></p>
+          </div>
+          <div class="score-panel">
+            <div class="score-caption">TOTAL SKOR TKP</div>
+            <div class="score-big"><span id="res-score">0</span><span>/ 225</span></div>
+            <span id="res-status-badge" class="badge-status">STATUS</span>
+          </div>
+        </div>
+
+        <div id="sheet-sync-status" class="sync-note">Menghubungkan ke Google Sheets...</div>
+
+        <div class="action-row">
+          <button type="button" id="btn-download-pdf" class="btn btn-primary">
+            Unduh Pembahasan Lengkap (PDF)
+          </button>
+          <button type="button" id="btn-retry" class="btn btn-ghost">
+            Mulai Ulang Latihan
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-heading">Capaian per Aspek TKP</h3>
+        <div id="aspek-breakdown" class="aspek-cards"></div>
+      </div>
+
+      <div class="card">
+        <div class="review-toolbar">
+          <h3 class="section-heading">Pembahasan Soal &amp; Bobot Skor</h3>
+          <select id="filter-aspek" class="select-control" aria-label="Filter berdasarkan aspek">
+            <option value="ALL">Semua Aspek (45 Soal)</option>
+            <option value="Pelayanan Publik">Pelayanan Publik</option>
+            <option value="Jejaring Kerja">Jejaring Kerja</option>
+            <option value="Sosial Budaya">Sosial Budaya</option>
+            <option value="TIK">TIK</option>
+            <option value="Profesionalisme">Profesionalisme</option>
+            <option value="Anti Radikalisme">Anti Radikalisme</option>
+          </select>
+        </div>
+        <div id="review-list" class="review-stack"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL KONFIRMASI ==================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h3 id="modal-title">Selesaikan Ujian?</h3>
+      <p id="confirm-message"></p>
+      <div class="modal-btns">
+        <button type="button" id="btn-cancel-finish" class="btn btn-ghost">Lanjut Mengerjakan</button>
+        <button type="button" id="btn-confirm-finish" class="btn btn-danger">Ya, Selesaikan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
