@@ -7,10 +7,852 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-  <!-- jsPDF & jsPDF-AutoTable untuk ekspor Pembahasan PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+/* =========================================================================
+   DESAIN ANTARMUKA LATIHAN CAT TKP HOTS
+   ========================================================================= */
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --ink: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --line: #e2e8f0;
+  --accent: #1e40af;
+  --accent-hover: #172554;
+  --accent-soft: #eff6ff;
+  --ok: #15803d;
+  --ok-soft: #dcfce7;
+  --amber: #b45309;
+  --amber-solid: #d97706;
+  --amber-soft: #fef3c7;
+  --err: #b91c1c;
+  --err-soft: #fee2e2;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+}
+
+.screen.active {
+  display: block;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==================== START SCREEN ==================== */
+#start-screen.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.start-wrapper {
+  width: 100%;
+  max-width: 720px;
+}
+
+.brand-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.pill-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.brand-header h1 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.lead {
+  color: var(--ink-secondary);
+  font-size: 14.5px;
+  margin-top: 6px;
+}
+
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 12px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.metric-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.metric-lbl {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.start-card {
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.req { color: var(--err); }
+.opt { color: var(--ink-muted); font-weight: 400; font-size: 12px; }
+
+.field input {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 14.5px;
+  font-family: inherit;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+}
+
+.callout {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin: 6px 0 22px;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.callout-title {
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.callout ul {
+  padding-left: 18px;
+}
+
+.callout li {
+  margin-bottom: 4px;
+}
+
+/* ==================== BUTTONS ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-ghost {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border-color: #cbd5e1;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.btn-amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: #fcd34d;
+}
+
+.btn-amber.is-active {
+  background: var(--amber-solid);
+  color: #fff;
+  border-color: var(--amber-solid);
+}
+
+.btn-danger {
+  background: var(--err);
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #991b1b;
+}
+
+.btn-full {
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 15px;
+}
+
+.btn-compact {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.mt-16 { margin-top: 16px; }
+
+/* ==================== TOPBAR & EXAM WORKSPACE ==================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+
+.user-chip {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-center {
+  flex: 1;
+  max-width: 280px;
+}
+
+.prog-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 5px;
+}
+
+.prog-track {
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timer-pill {
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid #cbd5e1;
+  color: var(--ink);
+}
+
+.timer-pill.is-critical {
+  background: var(--err);
+  border-color: var(--err);
+  color: #fff;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+.workspace {
+  max-width: 1240px;
+  margin: 24px auto;
+  padding: 0 20px 48px;
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 20px;
+  align-items: start;
+}
+
+.q-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.q-num {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.aspek-chip {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.q-body {
+  font-size: 16px;
+  line-height: 1.78;
+  color: var(--ink);
+  margin-bottom: 22px;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.opt-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.opt-row:hover {
+  border-color: #93c5fd;
+  background: var(--surface-subtle);
+}
+
+.opt-row.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.opt-key {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: #e2e8f0;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.opt-row.is-selected .opt-key {
+  background: var(--accent);
+  color: #fff;
+}
+
+.opt-copy {
+  font-size: 14.8px;
+  line-height: 1.58;
+  color: var(--ink);
+}
+
+.q-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* ==================== SIDEBAR GRID ==================== */
+.sidebar-card {
+  position: sticky;
+  top: 80px;
+}
+
+.sidebar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.sidebar-head h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.muted-sm {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.num-btn {
+  padding: 8px 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.num-btn.is-answered {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+}
+
+.num-btn.is-doubt {
+  background: var(--amber-solid);
+  border-color: var(--amber-solid);
+  color: #fff;
+}
+
+.num-btn.is-current {
+  box-shadow: 0 0 0 2.5px var(--accent);
+}
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.legend-grid span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.s-ans { background: #16a34a; }
+.s-dbt { background: var(--amber-solid); }
+.s-emp { background: #fff; border: 1px solid #cbd5e1; }
+.s-cur { background: #fff; border: 2px solid var(--accent); }
+
+/* ==================== RESULT SCREEN ==================== */
+.result-wrap {
+  max-width: 980px;
+  margin: 28px auto;
+  padding: 0 20px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.summary-top h2 {
+  font-size: 24px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.score-panel {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 16px 24px;
+  text-align: center;
+  min-width: 210px;
+}
+
+.score-caption {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.score-big {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.score-big span:last-child {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.badge-status {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.st-pass { background: var(--ok-soft); color: var(--ok); }
+.st-fail { background: var(--err-soft); color: var(--err); }
+
+.sync-note {
+  margin: 18px 0;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+}
+
+.sync-ok { background: var(--ok-soft); border-color: #86efac; color: var(--ok); }
+.sync-warn { background: var(--amber-soft); border-color: #fde68a; color: var(--amber); }
+
+.action-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+
+.section-heading {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.aspek-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.aspek-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+}
+
+.aspek-box-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.bar-bg {
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-val {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.review-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.select-control {
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.review-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.review-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.pts-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pts-5 { background: var(--ok-soft); color: var(--ok); }
+.pts-mid { background: var(--amber-soft); color: var(--amber); }
+.pts-low { background: var(--err-soft); color: var(--err); }
+
+.review-stem {
+  font-size: 14.5px;
+  margin-bottom: 12px;
+}
+
+.rev-opt {
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 13.5px;
+  margin-bottom: 6px;
+  border: 1px solid var(--line);
+}
+
+.rev-opt.is-best {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.rev-opt.is-picked {
+  border-left: 4px solid var(--accent);
+}
+
+.rev-note {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+  font-size: 13.5px;
+}
+
+/* ==================== MODAL ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-box {
+  background: var(--surface);
+  max-width: 430px;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.modal-box h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.modal-box p {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  margin-bottom: 20px;
+}
+
+.modal-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 920px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .sidebar-card {
+    position: static;
+  }
+  .metrics-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .form-grid, .aspek-cards, .action-row {
+    grid-template-columns: 1fr;
+  }
+  .topbar-center {
+    display: none;
+  }
+}
+
+.error-alert {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.error-alert.hidden {
+  display: none;
+}
+
+  </style>
 </head>
 <body>
 
@@ -42,17 +884,17 @@
         </div>
       </div>
 
-      <form id="participant-form" class="card start-card">
+      <form id="participant-form" class="card start-card" novalidate>
         <h2 class="card-title">Data Peserta</h2>
 
         <div class="form-grid">
           <div class="field">
             <label for="input-nama">Nama Lengkap <span class="req">*</span></label>
-            <input type="text" id="input-nama" placeholder="Contoh: Rina Kusuma" autocomplete="name" required />
+            <input type="text" id="input-nama" placeholder="Contoh: Rina Kusuma" autocomplete="name" />
           </div>
           <div class="field">
             <label for="input-kontak">Email / WhatsApp <span class="req">*</span></label>
-            <input type="text" id="input-kontak" placeholder="Contoh: rina@email.com / 0812xxxx" required />
+            <input type="text" id="input-kontak" placeholder="Contoh: rina@email.com / 0812xxxx" />
           </div>
         </div>
 
@@ -71,7 +913,7 @@
         </div>
 
         <div id="start-error-box" class="error-alert hidden"></div>
-        <button type="submit" class="btn btn-primary btn-full">Mulai Simulasi (60 Menit)</button>
+        <button type="button" id="btn-start-exam" class="btn btn-primary btn-full">Mulai Simulasi (60 Menit)</button>
       </form>
     </div>
   </section>
@@ -204,7 +1046,2041 @@
     </div>
   </div>
 
-  <script src="questions.js"></script>
-  <script src="app.js"></script>
+  <script>
+const TKP_QUESTIONS = [
+  {
+    "id": 1,
+    "aspek": "Pelayanan Publik",
+    "soal": "Anda bertugas di loket pelayanan administrasi kependudukan pada sebuah kecamatan. Menjelang jam istirahat siang pukul 11.55 WIB, antrean masih cukup panjang. Tiba-tiba seorang lansia berusia sekitar 70 tahun datang dengan kondisi kelelahan dan kesulitan berdiri, sambil membawa berkas pengurusan KTP yang ternyata kurang satu dokumen pendukung berupa surat pengantar RT. Sementara itu, beberapa warga yang sudah mengantre lebih dulu mulai menunjukkan ekspresi gelisah karena waktu istirahat hampir tiba. Sikap yang paling tepat Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mempersilakan duduk di kursi prioritas, menjelaskan kekurangan berkas dengan ramah, serta mengoordinasikan verifikasi RT secara digital tanpa mengabaikan antrean lain.",
+        "skor": 5
+      },
+      {
+        "label": "B",
+        "text": "Menyerahkan penanganan lansia kepada petugas keamanan agar dibantu tempat duduk dan diarahkan melihat informasi syarat layanan di papan pengumuman.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Mempersilakan duduk beristirahat sejenak lalu memintanya menunggu hingga jam istirahat selesai agar kekurangan berkas dapat dijelaskan lebih leluasa.",
+        "skor": 4
+      },
+      {
+        "label": "D",
+        "text": "Langsung memproses berkas lansia tanpa surat pengantar RT atas dasar kemanusiaan supaya beliau tidak perlu bolak-balik mengurus ke rumah RT.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Meminta maaf dengan sopan dan menyarankan lansia pulang terlebih dahulu untuk melengkapi surat pengantar RT demi kelancaran antrean warga lain.",
+        "skor": 2
+      }
+    ],
+    "pembahasan": "Pelayanan publik yang prima menuntut empati, responsivitas, dan kepatuhan pada SOP secara bersamaan. Memberikan tempat duduk prioritas, menjelaskan kekurangan secara santun, dan berinisiatif mencari solusi koordinatif (misalnya verifikasi digital dengan RT/kelurahan) tanpa melanggar prosedur maupun menelantarkan antrean lain mencerminkan kualitas pelayanan tertinggi (Skor 5). Melanggar SOP demi kemanusiaan tetap berisiko maladministrasi (Skor 1)."
+  },
+  {
+    "id": 2,
+    "aspek": "Pelayanan Publik",
+    "soal": "Instansi tempat Anda bekerja baru saja meluncurkan sistem antrean online untuk memangkas waktu tunggu masyarakat. Namun, pada minggu pertama penerapan, banyak warga dari daerah pinggiran yang datang langsung tanpa mendaftar online karena tidak memiliki ponsel pintar atau belum memahami cara penggunaannya. Beberapa warga mulai memprotes kebijakan baru tersebut di ruang tunggu dan menyebut layanan semakin dipersulit. Sebagai koordinator pelayanan di lapangan, langkah paling strategis yang Anda ambil adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Tetap memberlakukan antrean online secara ketat agar masyarakat segera terbiasa dengan sistem digital baru yang telah ditetapkan instansi.",
+        "skor": 2
+      },
+      {
+        "label": "B",
+        "text": "Memasang papan panduan pendaftaran online berukuran besar di area depan agar warga dapat membaca alurnya sebelum masuk ke ruang tunggu.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Membuka loket pendampingan khusus bagi warga berkendala digital, mengedukasi langsung, dan melaporkan evaluasi lapangan ke pimpinan untuk perbaikan.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Membagi kuota layanan secara lisan antara pendaftar online dan warga yang datang langsung agar keluhan di ruang tunggu segera mereda.",
+        "skor": 4
+      },
+      {
+        "label": "E",
+        "text": "Menonaktifkan sementara layanan antrean online dan kembali ke sistem manual sepenuhnya sampai seluruh warga memiliki ponsel dan paham cara pakainya.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "Transformasi layanan publik tidak boleh bersifat eksklusif atau menyingkirkan kelompok rentan digital. Membuka loket pendampingan/helpdesk sembari melakukan edukasi dan eskalasi evaluasi ke pimpinan menunjukkan orientasi pelayanan inklusif sekaligus perbaikan berkelanjutan (Skor 5)."
+  },
+  {
+    "id": 3,
+    "aspek": "Pelayanan Publik",
+    "soal": "Seorang pemohon izin usaha datang ke kantor dinas dengan nada bicara tinggi dan memarahi staf loket di depan umum karena berkas izinnya belum juga terbit padahal sudah melewati batas estimasi 5 hari kerja. Setelah Anda cek secara cepat di sistem internal, ternyata keterlambatan terjadi karena adanya kendala sinkronisasi server pusat selama dua hari terakhir, namun tidak ada pemberitahuan sebelumnya kepada pemohon. Tindakan yang paling tepat Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Meminta maaf atas kurangnya kabar, mengarahkan ke ruang konsultasi, menjelaskan kendala server secara jujur, serta memberi kepastian jadwal dan kontak.",
+        "skor": 5
+      },
+      {
+        "label": "B",
+        "text": "Meminta staf tetap tenang dan mendahulukan pemrosesan berkas pemohon tersebut dari antrean lain agar suasana ruang layanan tidak memanas.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Menjelaskan secara tegas bahwa keterlambatan bersumber dari server pusat di luar kewenangan dinas daerah sehingga pemohon tidak tepat memarahi staf.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Mendengarkan keluhan pemohon hingga tuntas di loket, lalu menyampaikan permohonan maaf dan memintanya mengecek kembali dua hari ke depan.",
+        "skor": 4
+      },
+      {
+        "label": "E",
+        "text": "Meminta petugas keamanan mengantar pemohon keluar ruang pelayanan terlebih dahulu hingga emosinya mereda sebelum dilayani kembali.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "Dalam penanganan komplain (service recovery), langkah terbaik adalah meredam eskalasi di ruang publik, meminta maaf secara tulus atas kurangnya komunikasi, bersikap transparan tanpa menyalahkan pihak lain secara defensif, serta memberikan kepastian tindak lanjut yang terukur (Skor 5)."
+  },
+  {
+    "id": 4,
+    "aspek": "Pelayanan Publik",
+    "soal": "Anda adalah seorang ASN di unit layanan kesehatan daerah. Suatu hari, seorang kenalan dekat keluarga Anda datang meminta bantuan agar kerabatnya yang sedang sakit ringan bisa segera masuk ruang pemeriksaan tanpa mengikuti antrean poliklinik yang sedang padat, dengan alasan mereka harus segera kembali bekerja. Di sisi lain, ada puluhan pasien lain yang sudah menunggu sejak pagi. Sikap Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Meminta mereka menunggu sejenak sambil memantau bila ada pasien yang tidak hadir saat dipanggil agar posisinya dapat langsung digantikan.",
+        "skor": 2
+      },
+      {
+        "label": "B",
+        "text": "Menolak secara santun dan tegas karena antrean berlaku adil kecuali kondisi gawat darurat, sambil tetap mengarahkan alur pendaftaran yang sesuai.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Menyarankan agar datang kembali besok pagi lebih awal atau memeriksakan diri ke klinik swasta terdekat supaya bisa lebih cepat tertangani.",
+        "skor": 3
+      },
+      {
+        "label": "D",
+        "text": "Membantu menyelipkan kerabat tersebut di sela pergantian pasien secara diam-diam agar tidak memicu perhatian pasien lain yang sedang menunggu.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Menolak dengan halus sambil menyampaikan bahwa area pelayanan dipantau CCTV dan diawasi ketat pimpinan sehingga aturan tidak dapat dilanggar.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Prinsip keadilan dan nondiskriminasi dalam pelayanan publik harus lahir dari integritas internal, bukan semata karena takut pengawasan/CCTV. Menolak secara santun dan tegas sembari tetap memberikan arahan prosedur yang benar menunjukkan profesionalisme dan pelayanan berkeadilan (Skor 5)."
+  },
+  {
+    "id": 5,
+    "aspek": "Pelayanan Publik",
+    "soal": "Unit layanan tempat Anda bertugas menerima hasil survei Indeks Kepuasan Masyarakat (IKM) triwulan terakhir. Secara keseluruhan nilai sudah berada di kategori 'Baik', namun terdapat catatan khusus pada indikator kecepatan layanan dan keramahan petugas di jam-jam sibuk siang hari. Sebagian rekan kerja merasa hasil 'Baik' sudah cukup memuaskan dan tidak perlu ada perubahan pola kerja. Sebagai bagian dari tim layanan, respons Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mengajak tim memetakan hambatan jam sibuk dalam rapat evaluasi, mengusulkan rotasi istirahat bergilir, serta menyusun standar sapaan yang ramah.",
+        "skor": 5
+      },
+      {
+        "label": "B",
+        "text": "Memperbaiki kecepatan dan keramahan pelayanan diri sendiri saja tanpa mengusulkan perubahan pola kerja tim agar tidak memicu perdebatan.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Mengingatkan rekan tim melalui grup pesan bahwa predikat IKM bisa turun apabila keluhan masyarakat terkait jam sibuk terus dibiarkan.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Mengusulkan kepada pimpinan agar menambah jumlah personel pelayanan khusus untuk membantu melayani warga pada jam-jam sibuk siang hari.",
+        "skor": 4
+      },
+      {
+        "label": "E",
+        "text": "Menyetujui pandangan rekan kerja karena nilai IKM kategori baik dinilai sudah mencukupi capaian kinerja unit pada triwulan ini.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "Pelayanan publik menuntut perbaikan tiada henti (continuous improvement). Menginisiasi analisis akar masalah (bottleneck) dan solusi operasional yang realistis seperti rotasi istirahat serta standar layanan ramah di jam sibuk adalah langkah paling konstruktif (Skor 5)."
+  },
+  {
+    "id": 6,
+    "aspek": "Pelayanan Publik",
+    "soal": "Seorang penyandang disabilitas tunarungu datang ke kantor pelayanan pajak daerah untuk mengurus pembaruan data objek pajak. Saat itu tidak ada petugas yang menguasai bahasa isyarat, dan antrean di belakangnya mulai memanjang. Petugas loket terlihat bingung sehingga komunikasi berjalan lambat. Sebagai rekan yang melihat situasi tersebut, apa yang paling tepat Anda lakukan?",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menyarankan agar pemohon datang kembali di lain waktu bersama anggota keluarga yang dapat membantu menerjemahkan selama proses layanan.",
+        "skor": 1
+      },
+      {
+        "label": "B",
+        "text": "Membantu menuliskan pertanyaan dan jawaban di kertas dengan sabar sampai seluruh proses layanan selesai meskipun antrean sedikit melambat.",
+        "skor": 4
+      },
+      {
+        "label": "C",
+        "text": "Menuliskan seluruh daftar persyaratan layanan pada selembar kertas lalu menyerahkannya agar dipelajari sendiri di area tunggu.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Mendampingi memakai media tulis atau aplikasi teks secara sabar, sekaligus mengarahkan antrean lain ke loket aktif agar pelayanan tetap lancar.",
+        "skor": 5
+      },
+      {
+        "label": "E",
+        "text": "Mengambil alih layanan dan mencoba berkomunikasi menggunakan isyarat tangan sebisanya sampai berkas pemohon selesai diproses.",
+        "skor": 3
+      }
+    ],
+    "pembahasan": "Pelayanan publik inklusif memanfaatkan sarana adaptif (tulisan/aplikasi teks) dengan empati sekaligus menjaga kelancaran antrean keseluruhan dengan mengarahkan pemohon lain ke loket aktif. Ini menyelesaikan kebutuhan spesifik tanpa mengorbankan layanan umum (Skor 5)."
+  },
+  {
+    "id": 7,
+    "aspek": "Pelayanan Publik",
+    "soal": "Setelah Anda berhasil membantu menyelesaikan permasalahan dokumen seorang pengusaha lokal yang sempat tertunda karena kesalahan data di sistem, pengusaha tersebut merasa sangat terbantu. Keesokan harinya, ia menitipkan sebuah bingkisan parcel bernilai cukup mahal di meja resepsionis yang ditujukan khusus untuk Anda sebagai ucapan terima kasih. Sikap yang paling tepat Anda ambil adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menolak bingkisan tersebut dan meminta bagian resepsionis menyimpannya saja atau menyerahkannya kepada petugas kebersihan di kantor.",
+        "skor": 3
+      },
+      {
+        "label": "B",
+        "text": "Menerima bingkisan tersebut lalu membagikannya kepada seluruh pegawai di unit kerja agar tidak terkesan dinikmati secara pribadi.",
+        "skor": 2
+      },
+      {
+        "label": "C",
+        "text": "Mengembalikan secara santun sambil menjelaskan layanan bebas biaya, atau melaporkannya ke Unit Pengendalian Gratifikasi bila sulit dikembalikan.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Menghubungi pengusaha tersebut untuk menolak secara halus dan memintanya mengambil kembali bingkisan yang dititipkan di resepsionis.",
+        "skor": 4
+      },
+      {
+        "label": "E",
+        "text": "Menerima bingkisan tersebut karena seluruh proses layanan telah rampung secara bersih tanpa ada kesepakatan atau janji apa pun sebelumnya.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "Pemberian terkait jabatan/pelayanan termasuk gratifikasi yang dilarang. Mengembalikan secara santun disertai edukasi bahwa layanan bebas pungutan, serta mekanisme pelaporan ke UPG jika pengembalian langsung terkendala, adalah standar integritas pelayanan publik tertinggi (Skor 5)."
+  },
+  {
+    "id": 8,
+    "aspek": "Pelayanan Publik",
+    "soal": "Anda bertugas mengelola kanal pengaduan masyarakat berbasis media sosial dan WhatsApp resmi instansi. Pada malam hari di luar jam kerja, muncul sebuah unggahan viral dari warga yang mengeluhkan rusaknya fasilitas umum di bawah kewenangan dinas Anda yang berpotensi membahayakan pengendara. Komentar warganet mulai memanas dan mempertanyakan kinerja pemerintah. Langkah yang paling tepat Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menghapus atau menyembunyikan komentar bernada provokatif agar citra instansi tidak semakin ramai diperdebatkan sebelum pimpinan mengetahuinya.",
+        "skor": 1
+      },
+      {
+        "label": "B",
+        "text": "Berkoordinasi cepat dengan pimpinan dan unit teknis untuk cek awal, lalu memberi tanggapan resmi bahwa laporan diterima dan sedang diproses.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Meneruskan tangkapan layar unggahan tersebut ke grup pesan pimpinan dan menunggu arahan tindak lanjut baru pada jam kerja esok hari.",
+        "skor": 4
+      },
+      {
+        "label": "D",
+        "text": "Menunda penanganan hingga pagi saat jam operasional kantor dimulai agar mengikuti jadwal penanganan pengaduan pada hari kerja.",
+        "skor": 2
+      },
+      {
+        "label": "E",
+        "text": "Langsung membalas komentar warganet dengan menerangkan bahwa perbaikan masih menunggu proses lelang anggaran sehingga warga diminta bersabar.",
+        "skor": 3
+      }
+    ],
+    "pembahasan": "Untuk isu yang menyangkut keselamatan publik dan berpotensi krisis komunikasi, respons cepat yang terkoordinasi sangat penting. Mengonfirmasi ke pimpinan/tim teknis lalu menyampaikan tanggapan resmi yang menenangkan dan solutif mencerminkan responsivitas pelayanan publik (Skor 5)."
+  },
+  {
+    "id": 9,
+    "aspek": "Jejaring Kerja",
+    "soal": "Anda ditunjuk mewakili divisi Anda dalam tim lintas instansi untuk menyusun program percepatan penurunan stunting di kabupaten. Pada rapat perdana, terjadi perdebatan sengit antara perwakilan Dinas Kesehatan dan Dinas Sosial mengenai siapa yang seharusnya memegang basis data utama, sehingga rapat nyaris menemui jalan buntu dan suasana menjadi kaku. Sebagai anggota tim yang ingin kolaborasi berjalan efektif, sikap Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menyampaikan kritik bahwa ego sektoral kedua instansi hanya akan memperlambat tercapainya target penurunan stunting di daerah.",
+        "skor": 1
+      },
+      {
+        "label": "B",
+        "text": "Mendukung instansi yang dinilai memiliki kesiapan data dan sumber daya paling lengkap agar pembahasan dalam rapat cepat mengerucut.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Memilih diam dan mencatat jalannya perdebatan saja agar posisi Anda aman dan tidak menyinggung salah satu pihak di forum.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Mengusulkan agar rapat dihentikan sementara dan menyerahkan penentuan pemegang data utama kepada Sekretaris Daerah untuk diputuskan.",
+        "skor": 4
+      },
+      {
+        "label": "E",
+        "text": "Mengajak menyepakati tujuan bersama dulu, lalu mengusulkan integrasi data berbagi pakai dengan peran verifikasi masing-masing dinas.",
+        "skor": 5
+      }
+    ],
+    "pembahasan": "Jejaring kerja lintas sektor membutuhkan kemampuan menjembatani ego sektoral (bridging). Fokus pada tujuan bersama dan menawarkan skema integrasi berbasis peran masing-masing pihak membangun sinergi tanpa memicu konflik baru (Skor 5)."
+  },
+  {
+    "id": 10,
+    "aspek": "Jejaring Kerja",
+    "soal": "Anda baru saja dimutasi ke unit kerja baru yang memiliki ritme kerja sangat cepat. Setelah dua minggu bekerja, Anda menyadari bahwa ada dua kelompok informal di dalam ruangan yang jarang berkomunikasi satu sama lain karena perbedaan pendapat pada proyek tahun lalu. Hal ini mulai berdampak pada lambatnya pertukaran dokumen kerja. Langkah yang paling tepat Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menegur kedua kelompok tersebut saat rapat mingguan karena sikap saling mendiamkan dinilai kurang profesional di lingkungan kerja.",
+        "skor": 1
+      },
+      {
+        "label": "B",
+        "text": "Segera melapor kepada kepala bidang mengenai adanya jarak komunikasi antar-kelompok agar pimpinan dapat memberikan arahan pembinaan.",
+        "skor": 4
+      },
+      {
+        "label": "C",
+        "text": "Bersikap netral dan terbuka, membangun komunikasi positif dengan kedua kelompok, serta memfasilitasi pertukaran dokumen demi target tim.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Fokus menyelesaikan pekerjaan masing-masing tanpa ikut campur dalam hubungan kerja yang sudah terbentuk sebelum Anda bergabung.",
+        "skor": 3
+      },
+      {
+        "label": "E",
+        "text": "Lebih banyak berinteraksi dengan kelompok yang bersikap paling ramah kepada Anda agar lebih mudah menyesuaikan diri di unit baru.",
+        "skor": 2
+      }
+    ],
+    "pembahasan": "Sebagai pegawai baru, membangun kepercayaan dengan sikap inklusif, netral, dan menjadi jembatan komunikasi formal maupun informal adalah wujud kompetensi jejaring kerja yang matang (Skor 5)."
+  },
+  {
+    "id": 11,
+    "aspek": "Jejaring Kerja",
+    "soal": "Dalam sebuah proyek penyusunan sistem informasi daerah, tim Anda bekerja sama dengan vendor eksternal dan perwakilan beberapa kecamatan. Di tengah jalan, salah satu camat mengeluhkan bahwa fitur yang dikembangkan vendor tidak sesuai dengan kebutuhan operasional di lapangan, sementara vendor bersikeras mereka bekerja berdasarkan dokumen spesifikasi awal. Sebagai penanggung jawab koordinasi, tindakan Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Meminta vendor menghentikan sementara pengembangan fitur sampai Anda berkonsultasi dengan bagian hukum terkait kemungkinan perubahan kontrak.",
+        "skor": 4
+      },
+      {
+        "label": "B",
+        "text": "Mempertemukan kecamatan dan vendor untuk memetakan selisih kebutuhan, lalu menyusun penyesuaian prioritas sesuai koridor atau tahap lanjutan.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Menyalahkan vendor karena kurang memahami kondisi lapangan dan memintanya menyesuaikan fitur tanpa membebankan biaya tambahan.",
+        "skor": 1
+      },
+      {
+        "label": "D",
+        "text": "Meminta pihak kecamatan menerima fitur yang sudah dibuat karena pengembangannya telah mengacu pada dokumen spesifikasi awal kontrak.",
+        "skor": 2
+      },
+      {
+        "label": "E",
+        "text": "Mencatat keluhan camat sebagai bahan evaluasi akhir proyek supaya jadwal peluncuran sistem yang sudah direncanakan tidak bergeser.",
+        "skor": 3
+      }
+    ],
+    "pembahasan": "Kemitraan efektif memerlukan komunikasi dua arah dan penyelesaian masalah kolaboratif (win-win solution). Mempertemukan para pemangku kepentingan untuk menyelaraskan kebutuhan lapangan dengan koridor kontrak menjaga hubungan baik sekaligus mutu hasil (Skor 5)."
+  },
+  {
+    "id": 12,
+    "aspek": "Jejaring Kerja",
+    "soal": "Seorang rekan kerja dari divisi lain menghubungi Anda untuk meminta data statistik yang Anda kelola guna melengkapi bahan paparan pimpinannya besok pagi. Namun, permintaan tersebut disampaikan secara informal melalui pesan singkat tanpa surat atau nota dinas resmi, padahal data tersebut mencakup informasi internal yang memerlukan persetujuan atasan sebelum dibagikan ke luar unit. Sikap Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mengirimkan sebagian data yang sifatnya umum saja tanpa memberi tahu atasan agar permintaan rekan tersebut tetap bisa terpenuhi.",
+        "skor": 3
+      },
+      {
+        "label": "B",
+        "text": "Menolak secara langsung dengan menyampaikan bahwa tanpa nota dinas resmi Anda tidak dapat memproses permintaan data apa pun.",
+        "skor": 2
+      },
+      {
+        "label": "C",
+        "text": "Merespons ramah, menjelaskan aturan izin atasan, sambil membantu menyiapkan draf data dan mengoordinasikannya agar proses resmi berjalan cepat.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Meminta rekan tersebut untuk langsung menghubungi atasan Anda sendiri apabila ingin mendapatkan persetujuan data dengan lebih cepat.",
+        "skor": 4
+      },
+      {
+        "label": "E",
+        "text": "Langsung mengirimkan data yang diminta demi menjaga hubungan baik antar-divisi dan mendukung kelancaran paparan pimpinannya besok.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "Jejaring kerja yang sehat tidak mengorbankan tata kelola/prosedur, namun tetap kooperatif dan solutif. Menjelaskan aturan secara santun sembari proaktif membantu mempercepat proses persetujuan atasan menunjukkan sinergi dan kepatuhan sekaligus (Skor 5)."
+  },
+  {
+    "id": 13,
+    "aspek": "Jejaring Kerja",
+    "soal": "Anda menghadiri sebuah forum seminar nasional yang diikuti oleh para praktisi, akademisi, dan ASN dari berbagai kementerian/lembaga. Saat sesi jeda makan siang, sebagian besar peserta berkumpul dengan rekan dari instansi masing-masing. Anda melihat peluang besar untuk bertukar praktik baik terkait program yang sedang Anda kembangkan di daerah. Yang akan Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Tetap duduk bersama rombongan satu instansi agar terasa lebih nyaman dan tidak terkesan terlalu terburu-buru memulai obrolan baru.",
+        "skor": 2
+      },
+      {
+        "label": "B",
+        "text": "Memanfaatkan waktu istirahat untuk memeriksa pekerjaan kantor di ponsel karena percakapan di luar sesi resmi jarang menghasilkan kerja sama.",
+        "skor": 1
+      },
+      {
+        "label": "C",
+        "text": "Memperkenalkan diri secara sopan kepada peserta atau akademisi yang sebidang, bertukar gagasan program, dan menyimpan kontak untuk kolaborasi.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Membagikan kartu nama kepada sebanyak mungkin peserta yang melintas agar relasi yang tercatat terlihat banyak selama kegiatan.",
+        "skor": 3
+      },
+      {
+        "label": "E",
+        "text": "Menunggu apabila ada peserta lain yang menyapa dan mengajak berdiskusi terlebih dahulu sebelum menyampaikan pengalaman program Anda.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Membangun jejaring kerja profesional dilakukan secara proaktif, relevan, dan substansial—bukan sekadar menyebar kontak tanpa konteks, melainkan membangun diskusi bermakna yang membuka peluang sinergi nyata (Skor 5)."
+  },
+  {
+    "id": 14,
+    "aspek": "Jejaring Kerja",
+    "soal": "Tim Anda sedang menggarap sebuah inovasi layanan bersama seorang rekan yang dikenal memiliki keahlian teknis sangat baik, namun sering terlambat menghadiri rapat koordinasi dan sulit dihubungi saat dibutuhkan. Hal ini mulai membuat anggota tim lain kesal dan enggan bekerja sama dengannya. Sebagai ketua tim, langkah yang paling bijak adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mengajak berdiskusi personal untuk memahami kendalanya, menyepakati pola komunikasi dan tenggat realistis, serta mengapresiasi keahliannya.",
+        "skor": 5
+      },
+      {
+        "label": "B",
+        "text": "Membiarkan kebiasaan terlambatnya selama hasil pekerjaan teknis yang menjadi tanggung jawabnya tetap selesai sebelum batas akhir proyek.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Menegurnya secara terbuka di grup kerja agar ia menyadari bahwa keterlambatannya menyulitkan anggota tim yang lain.",
+        "skor": 1
+      },
+      {
+        "label": "D",
+        "text": "Mengeluarkannya dari tim proyek dan menggantinya dengan anggota yang lebih tepat waktu meskipun kemampuan teknisnya tidak sekuat dia.",
+        "skor": 2
+      },
+      {
+        "label": "E",
+        "text": "Mengurangi keterlibatannya dalam rapat rutin dan baru menghubunginya ketika tim menghadapi kendala teknis yang spesifik.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Mengelola keragaman karakter dalam tim membutuhkan pendekatan interpersonal yang konstruktif. Dialog personal untuk menggali kendala, membangun kesepakatan kerja yang jelas, dan tetap menghargai keahliannya menjaga soliditas tim (Skor 5)."
+  },
+  {
+    "id": 15,
+    "aspek": "Jejaring Kerja",
+    "soal": "Instansi Anda berencana mengadakan program pemberdayaan UMKM lokal agar mampu menembus pasar digital. Namun, anggaran instansi sangat terbatas untuk membiayai pelatihan intensif dan pendampingan jangka panjang. Sebagai penanggung jawab kegiatan, strategi jejaring kerja paling efektif yang dapat Anda inisiasi adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mengubah seluruh kegiatan menjadi video pembelajaran daring gratis agar biaya narasumber serta konsumsi dapat ditekan seminimal mungkin.",
+        "skor": 4
+      },
+      {
+        "label": "B",
+        "text": "Meminta para pelaku UMKM peserta untuk ikut patungan biaya pelatihan supaya kegiatan dapat berjalan dengan fasilitas yang lebih lengkap.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Membangun kolaborasi pentahelix bersama kampus, komunitas digital, perbankan daerah, dan pelaku usaha sukses untuk berbagi peran mentor.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Menyelenggarakan pelatihan sesuai sisa anggaran yang ada meskipun waktunya singkat dan belum disertai pendampingan lanjutan.",
+        "skor": 2
+      },
+      {
+        "label": "E",
+        "text": "Menunda pelaksanaan program sampai tahun anggaran berikutnya sambil mengajukan usulan tambahan dana yang lebih besar.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "Keterbatasan sumber daya adalah momentum terbaik untuk mengoptimalkan jejaring kerja melalui kolaborasi multipihak (pentahelix). Menggandeng akademisi, komunitas, dan mitra strategis menghasilkan dampak lebih luas dengan efisiensi anggaran (Skor 5)."
+  },
+  {
+    "id": 16,
+    "aspek": "Sosial Budaya",
+    "soal": "Anda baru saja ditempatkan sebagai ASN di sebuah daerah yang memiliki tradisi adat sangat kuat dan berbeda jauh dengan latar belakang budaya asal Anda. Dalam sebuah musyawarah desa mengenai rencana pembangunan fasilitas umum, warga setempat menolak lokasi yang telah direkomendasikan tim teknis karena tanah tersebut dianggap memiliki nilai sakral secara turun-temurun. Sikap yang paling tepat Anda tunjukkan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Membatalkan rencana pembangunan di desa tersebut dan mengalihkannya ke desa lain yang warganya lebih mudah menerima lokasi usulan.",
+        "skor": 2
+      },
+      {
+        "label": "B",
+        "text": "Menjelaskan secara rasional bahwa pembangunan fasilitas umum jauh lebih bermanfaat bagi ekonomi warga daripada mempertahankan kepercayaan lama.",
+        "skor": 1
+      },
+      {
+        "label": "C",
+        "text": "Menghormati nilai adat warga, mendengarkan tokoh adat secara terbuka, lalu mengajak tim teknis dan warga mencari lokasi alternatif yang layak.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Mencatat keberatan warga dalam notula lalu melaporkannya kepada atasan tanpa memberikan tanggapan langsung di forum musyawarah.",
+        "skor": 3
+      },
+      {
+        "label": "E",
+        "text": "Meminta tokoh adat merelakan sebagian kecil lahan tersebut dengan rencana menggelar acara adat sebelum pekerjaan fisik dimulai.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Kompetensi sosial budaya menuntut kepekaan dan penghormatan terhadap kearifan lokal. Menjadikan tokoh adat sebagai mitra dialog untuk menemukan solusi alternatif yang layak secara teknis sekaligus menghargai nilai budaya adalah pendekatan paling harmonis (Skor 5)."
+  },
+  {
+    "id": 17,
+    "aspek": "Sosial Budaya",
+    "soal": "Di lingkungan kantor Anda yang terdiri dari pegawai dengan beragam suku dan agama, terdapat kebiasaan makan bersama setiap hari Jumat siang. Belakangan ini, seorang pegawai baru yang memiliki pantangan makanan tertentu karena keyakinan agamanya terlihat selalu menghindar dan memilih makan sendirian di mejanya karena menu yang dipesan panitia sering kali kurang memperhatikan kehalalan atau pantangan tersebut. Sebagai rekan kerja yang peduli, tindakan Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menyarankan rekan baru tersebut membawa bekal sendiri dari rumah agar tetap bisa duduk berkumpul bersama rekan kerja lainnya.",
+        "skor": 4
+      },
+      {
+        "label": "B",
+        "text": "Sesekali membelikan makanan terpisah untuknya ketika Anda mendapat giliran memesan konsumsi untuk kegiatan makan bersama.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Membiarkannya saja karena urusan pilihan dan pantangan makanan merupakan preferensi pribadi masing-masing pegawai di kantor.",
+        "skor": 1
+      },
+      {
+        "label": "D",
+        "text": "Mengusulkan kepada panitia agar menu makan bersama selalu ramah halal dan inklusif, sambil mengajak rekan baru bergabung dengan hangat.",
+        "skor": 5
+      },
+      {
+        "label": "E",
+        "text": "Menanyakan langsung kepadanya alasan tidak ikut bergabung padahal rekan-rekan di unit sudah berusaha bersikap ramah.",
+        "skor": 2
+      }
+    ],
+    "pembahasan": "Inklusivitas sosial budaya di tempat kerja diwujudkan melalui kebijakan kecil yang menghargai keragaman keyakinan. Mengusulkan standar menu yang aman dan inklusif bagi semua orang menumbuhkan rasa dihargai dan mempererat kohesi tim (Skor 5)."
+  },
+  {
+    "id": 18,
+    "aspek": "Sosial Budaya",
+    "soal": "Saat sedang melakukan sosialisasi program bantuan sosial di sebuah desa terpencil, Anda menyadari bahwa sebagian besar warga lanjut usia lebih nyaman berkomunikasi menggunakan bahasa daerah setempat dan tampak kebingungan memahami istilah-istilah birokrasi berbahasa Indonesia baku yang Anda gunakan dalam salindia presentasi. Langkah paling adaptif yang Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Tetap menyampaikan materi sesuai salindia resmi agar istilah kebijakan tidak berubah dan informasi tetap seragam seperti dokumen acuan.",
+        "skor": 2
+      },
+      {
+        "label": "B",
+        "text": "Melibatkan perangkat desa untuk menerjemahkan ke bahasa daerah, menyederhanakan istilah menjadi contoh sehari-hari, dan membuka tanya jawab.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Berbicara lebih pelan dengan kalimat bahasa Indonesia yang lebih sederhana tanpa mengubah istilah maupun susunan materi presentasi.",
+        "skor": 4
+      },
+      {
+        "label": "D",
+        "text": "Membagikan lembar brosur cetak kepada warga agar mereka dapat meminta anggota keluarga di rumah menjelaskannya kembali.",
+        "skor": 3
+      },
+      {
+        "label": "E",
+        "text": "Mempercepat bagian pemaparan agar waktu lebih banyak terfokus pada proses pendataan warga yang mengajukan bantuan.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "Adaptabilitas sosial budaya dalam komunikasi publik berarti menyesuaikan medium dan bahasa dengan audiens. Melibatkan perangkat desa sebagai jembatan bahasa daerah dan menyederhanakan istilah teknis memastikan pesan tersampaikan secara efektif dan inklusif (Skor 5)."
+  },
+  {
+    "id": 19,
+    "aspek": "Sosial Budaya",
+    "soal": "Dalam sebuah grup percakapan santai rekan kerja di luar urusan dinas, salah seorang rekan membagikan lelucon yang berisi stereotip negatif terhadap suku tertentu. Beberapa rekan lain membalas dengan emotikon tertawa, namun Anda tahu ada dua rekan kerja di grup tersebut yang berasal dari suku yang dijadikan bahan lelucon dan mereka hanya diam membaca pesan tersebut. Sikap yang paling tepat Anda ambil adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Ikut diam saja agar suasana obrolan grup tidak terganggu dan Anda tidak terlibat ketegangan dengan rekan yang mengirim pesan.",
+        "skor": 2
+      },
+      {
+        "label": "B",
+        "text": "Mengirim pesan pribadi kepada dua rekan yang berasal dari suku tersebut untuk menguatkan agar tidak merasa tersinggung.",
+        "skor": 4
+      },
+      {
+        "label": "C",
+        "text": "Menegur pengirim pesan secara terbuka di grup bahwa lelucon bernuansa suku tidak sesuai dengan sikap saling menghargai antar-ASN.",
+        "skor": 3
+      },
+      {
+        "label": "D",
+        "text": "Segera keluar dari grup obrolan tersebut sebagai bentuk sikap tegas menolak candaan yang kurang sehat di ruang digital.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Mengarahkan suasana grup secara santun agar candaan tetap nyaman bagi semua latar belakang, serta memberi masukan personal bila perlu.",
+        "skor": 5
+      }
+    ],
+    "pembahasan": "Sebagai perekat bangsa, ASN harus aktif mencegah normalisasi stereotip/SARA dengan cara yang elegan dan tidak memecah belah. Mengingatkan secara santun di grup sekaligus melakukan pendekatan personal menjaga martabat semua pihak dan iklim kerja yang harmonis (Skor 5)."
+  },
+  {
+    "id": 20,
+    "aspek": "Sosial Budaya",
+    "soal": "Kantor Anda akan menyelenggarakan acara peringatan hari jadi daerah yang bertepatan dengan hari raya keagamaan salah satu kelompok minoritas di wilayah tersebut. Sebagian panitia tetap ingin mempertahankan tanggal tersebut karena sudah menjadi tradisi tahunan, sementara beberapa warga dan pegawai yang merayakan hari raya merasa kesulitan berpartisipasi. Sebagai bagian dari panitia inti, usulan Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mempertahankan tanggal semula karena peringatan hari jadi daerah bersifat umum dan tidak terkait langsung dengan kegiatan keagamaan.",
+        "skor": 2
+      },
+      {
+        "label": "B",
+        "text": "Tetap menyelenggarakan acara pada tanggal tersebut sambil memberikan izin tidak hadir bagi pegawai yang merayakan hari raya.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Mengusulkan agar kegiatan peringatan hari jadi daerah pada tahun ini ditiadakan saja demi menghindari perbedaan pendapat.",
+        "skor": 1
+      },
+      {
+        "label": "D",
+        "text": "Mengikuti hasil kesepakatan suara terbanyak dalam rapat panitia karena keputusan telah diambil melalui mekanisme forum bersama.",
+        "skor": 4
+      },
+      {
+        "label": "E",
+        "text": "Mengusulkan penyesuaian waktu atau pembagian agenda agar tidak berbenturan dengan puncak ibadah sehingga semua warga dapat terlibat.",
+        "skor": 5
+      }
+    ],
+    "pembahasan": "Toleransi dan kepekaan sosial budaya tercermin dalam kesediaan menyesuaikan agenda publik agar tidak meminggirkan hak beribadah maupun partisipasi kelompok mana pun. Penyesuaian jadwal secara bijak memperkuat persatuan (Skor 5)."
+  },
+  {
+    "id": 21,
+    "aspek": "Sosial Budaya",
+    "soal": "Anda ditugaskan menjadi ketua tim survei lapangan yang beranggotakan pegawai dari berbagai generasi—mulai dari pegawai senior yang berpengalaman namun lebih menyukai cara kerja tatap muka, hingga pegawai muda generasi Z yang terbiasa berkomunikasi serba cepat lewat aplikasi digital. Perbedaan gaya komunikasi ini mulai memicu kesalahpahaman kecil. Sikap Anda sebagai ketua tim adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menjadi penghubung tunggal yang meneruskan setiap arahan secara terpisah antara pegawai senior dan pegawai muda di dalam tim.",
+        "skor": 4
+      },
+      {
+        "label": "B",
+        "text": "Meminta pegawai muda lebih menyesuaikan diri dengan kebiasaan kerja pegawai senior agar tata krama tetap terjaga di tim.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Menyepakati pola komunikasi hibrida—rapat singkat tatap muka dan pembaruan di grup—serta mendorong saling belajar lintas generasi.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Membagi tugas secara terpisah antara pegawai senior dan pegawai muda agar interaksi sehari-hari yang memicu perbedaan bisa berkurang.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Mewajibkan seluruh anggota tim memakai alur komunikasi digital agar ritme kerja tim selaras dengan tuntutan kerja modern.",
+        "skor": 2
+      }
+    ],
+    "pembahasan": "Keragaman sosial budaya di tempat kerja juga mencakup keragaman generasi. Menciptakan mekanisme komunikasi hibrida yang saling menghormati serta mendorong kolaborasi lintas generasi adalah solusi inklusif terbaik (Skor 5)."
+  },
+  {
+    "id": 22,
+    "aspek": "Sosial Budaya",
+    "soal": "Di lingkungan tempat tinggal Anda yang baru, warga mengadakan kerja bakti rutin setiap bulan sekaligus arisan RT. Karena beban pekerjaan kantor yang cukup padat pada hari kerja, Anda sering merasa lelah di akhir pekan. Namun, Anda menyadari bahwa kehadiran dalam kegiatan warga sangat penting untuk membangun kerukunan sosial. Sikap yang paling mencerminkan kepekaan sosial budaya adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Hanya ikut hadir pada kegiatan besar lingkungan seperti peringatan hari kemerdekaan agar tetap dikenal oleh warga sekitar.",
+        "skor": 3
+      },
+      {
+        "label": "B",
+        "text": "Memilih beristirahat di rumah saat akhir pekan dan cukup menitipkan iuran rutin kepada pengurus RT sebagai bentuk partisipasi.",
+        "skor": 2
+      },
+      {
+        "label": "C",
+        "text": "Berupaya hadir dan berbaur dalam kegiatan warga, serta bila berhalangan karena dinas menyampaikan izin santun dan tetap berkontribusi.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Datang sebentar di awal kegiatan kerja bakti lalu pamit pulang lebih awal dengan alasan masih ada keperluan pekerjaan.",
+        "skor": 4
+      },
+      {
+        "label": "E",
+        "text": "Tidak mengikuti kegiatan lingkungan karena fokus utama pegawai adalah menyelesaikan tanggung jawab pekerjaan di kantor.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "ASN merupakan bagian dari masyarakat yang diharapkan menjadi teladan dalam merawat kohesi sosial. Berpartisipasi aktif dalam kegiatan kemasyarakatan sambil menjaga komunikasi santun saat berhalangan menunjukkan keseimbangan peran sosial yang baik (Skor 5)."
+  },
+  {
+    "id": 23,
+    "aspek": "TIK",
+    "soal": "Instansi Anda mulai menerapkan aplikasi persuratan elektronik (e-Office) untuk mengurangi penggunaan kertas dan mempercepat disposisi. Namun, beberapa pegawai senior di unit Anda tampak kesulitan mengoperasikannya dan diam-diam masih meminta staf muda mencetak seluruh surat untuk ditandatangani secara manual, sehingga alur kerja justru menjadi ganda dan lebih lambat. Sebagai rekan kerja yang cukup mahir menggunakan aplikasi tersebut, tindakan Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Melaporkan kebiasaan tersebut kepada atasan agar diberikan teguran karena masih memakai cara manual dapat menghambat e-Office.",
+        "skor": 2
+      },
+      {
+        "label": "B",
+        "text": "Mengusulkan kepada unit IT agar menjadwalkan sesi pelatihan ulang khusus untuk pegawai di unit kerja pada bulan depan.",
+        "skor": 4
+      },
+      {
+        "label": "C",
+        "text": "Menawarkan pendampingan praktis secara sabar dan membuat panduan visual singkat agar pegawai senior perlahan mandiri memakai e-Office.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Cukup memakai e-Office untuk urusan kerja pribadi saja karena penguasaan aplikasi menjadi tanggung jawab masing-masing pegawai.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Membantu menginput dan mengoperasikan akun e-Office milik pegawai senior tersebut setiap hari agar proses surat di unit cepat.",
+        "skor": 3
+      }
+    ],
+    "pembahasan": "Kompetensi TIK tidak hanya soal kemahiran pribadi, tetapi juga mendorong adopsi teknologi di lingkungan kerja secara kolaboratif. Mendampingi dengan empati dan menyediakan panduan praktis mempercepat transformasi digital tanpa melanggar keamanan akun pribadi (Skor 5)."
+  },
+  {
+    "id": 24,
+    "aspek": "TIK",
+    "soal": "Saat sedang bekerja di kantor, Anda menerima sebuah surat elektronik (email) yang mengaku berasal dari tim IT pusat instansi. Email tersebut meminta Anda segera mengeklik tautan tertentu dan memasukkan nama pengguna serta kata sandi akun kepegawaian dalam waktu 2 jam dengan alasan pembaruan sistem keamanan, jika tidak akun akan diblokir. Alamat pengirim terlihat sedikit berbeda dari domain resmi pemerintah. Sikap yang paling tepat Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mengabaikan pesan tersebut dan menunggu informasi resmi melalui pengumuman internal atau papan informasi di kantor.",
+        "skor": 4
+      },
+      {
+        "label": "B",
+        "text": "Tidak mengeklik tautan apa pun, memverifikasi ke tim IT resmi, melaporkan indikasi phishing, dan mengingatkan rekan kerja sekitar.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Langsung menghapus email tersebut tanpa menyampaikannya kepada siapa pun karena Anda sudah mengenali pola pesan mencurigakan.",
+        "skor": 3
+      },
+      {
+        "label": "D",
+        "text": "Segera membuka tautan dan mengisi data akun karena khawatir akses kepegawaian benar-benar terblokir bila melewati batas waktu.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Membalas email tersebut untuk memastikan apakah pengirim pesan benar-benar berasal dari bagian IT pusat instansi.",
+        "skor": 2
+      }
+    ],
+    "pembahasan": "Literasi keamanan siber (cybersecurity awareness) sangat krusial bagi ASN. Tidak mengeklik tautan mencurigakan, memverifikasi ke tim IT resmi, melaporkan indikasi phishing, dan mengedukasi rekan sekitar melindungi keamanan data instansi secara menyeluruh (Skor 5)."
+  },
+  {
+    "id": 25,
+    "aspek": "TIK",
+    "soal": "Anda bertugas menyusun laporan evaluasi bulanan yang menggabungkan data dari 15 unit kerja. Selama ini, setiap unit mengirimkan berkas spreadsheet secara terpisah lewat email, sehingga Anda sering menghabiskan waktu dua hari penuh hanya untuk menyalin, menyamakan format, dan memperbaiki kesalahan input manual. Langkah inovatif berbasis TIK yang paling tepat Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mengusulkan kepada pimpinan untuk membeli aplikasi khusus berbayar agar pengolahan laporan bulanan antar-unit lebih praktis.",
+        "skor": 3
+      },
+      {
+        "label": "B",
+        "text": "Menyusun templat lembar kerja daring bervalidasi otomatis, menyosialisasikannya ke 15 unit, serta mengatur hak akses secara aman.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Meminta tambahan dua orang staf setiap akhir bulan untuk membantu menyalin dan merapikan rekap data dari tiap unit.",
+        "skor": 1
+      },
+      {
+        "label": "D",
+        "text": "Mempertahankan cara pengumpulan lewat email namun meminta unit mengirim lebih awal agar waktu rekap data lebih longgar.",
+        "skor": 2
+      },
+      {
+        "label": "E",
+        "text": "Menyusun skrip makro di perangkat pribadi Anda sendiri untuk mempercepat penggabungan file yang masuk dari email.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Pemanfaatan TIK yang efektif menekankan efisiensi proses, standardisasi, dan keamanan data. Membangun templat kolaboratif daring dengan validasi otomatis menghilangkan redundansi kerja manual dan meminimalkan human error (Skor 5)."
+  },
+  {
+    "id": 26,
+    "aspek": "TIK",
+    "soal": "Untuk mempercepat penyelesaian draf laporan kajian kebijakan, seorang rekan kerja menyarankan agar Anda mengunggah seluruh dokumen data internal yang berisi identitas pribadi masyarakat dan data keuangan belum terpublikasi ke sebuah layanan kecerdasan buatan (AI) publik gratis agar segera dirangkum secara otomatis. Respons yang paling tepat Anda ambil adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menyetujui saran rekan tersebut karena memanfaatkan layanan AI dapat mempercepat perangkuman dokumen laporan secara instan.",
+        "skor": 1
+      },
+      {
+        "label": "B",
+        "text": "Menjelaskan risiko data pribadi dan kerahasiaan instansi, lalu memakai AI hanya untuk kerangka atau data agregat yang aman.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Menolak menggunakan layanan AI tersebut dan memilih merangkum seluruh isi dokumen secara manual bersama tim.",
+        "skor": 4
+      },
+      {
+        "label": "D",
+        "text": "Menolak pemakaian AI dalam pekerjaan kantor karena seluruh layanan berbasis AI dinilai tidak aman untuk urusan dinas.",
+        "skor": 2
+      },
+      {
+        "label": "E",
+        "text": "Mengunggah sebagian isi dokumen saja dengan menghapus nama lengkap warga agar tetap aman dan prosesnya lebih cepat.",
+        "skor": 3
+      }
+    ],
+    "pembahasan": "Pemanfaatan teknologi mutakhir seperti AI harus diimbangi dengan kepatuhan pada perlindungan data pribadi (UU PDP) dan keamanan informasi instansi. Memanfaatkan AI secara bijak tanpa memasukkan data sensitif/pribadi adalah praktik TIK terbaik (Skor 5)."
+  },
+  {
+    "id": 27,
+    "aspek": "TIK",
+    "soal": "Saat sedang melakukan presentasi penting secara daring (video conference) bersama pimpinan pusat dan mitra daerah, koneksi internet di ruang rapat kantor tiba-tiba terputus dan layar presentasi Anda membeku. Beberapa peserta mulai menanyakan apakah suara Anda masih terdengar. Sebagai penyaji materi, langkah taktis yang paling tepat Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Meminta rekan di sebelah melanjutkan pemaparan menggunakan perangkatnya sambil Anda berupaya memperbaiki koneksi yang terputus.",
+        "skor": 4
+      },
+      {
+        "label": "B",
+        "text": "Mematikan kamera dan tetap melanjutkan berbicara sebisanya meskipun kualitas suara terdengar terputus-putus oleh peserta.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Segera pindah ke tethering ponsel, memberi kabar singkat ke moderator, dan mengirim file materi agar bisa dibantu tampilkan.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Menyampaikan permohonan maaf melalui pesan chat dan mengusulkan agar sesi presentasi Anda dijadwalkan ulang pada hari lain.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Menunggu jaringan kantor kembali normal sambil terus mencoba menyambungkan ulang perangkat tanpa memberi informasi.",
+        "skor": 2
+      }
+    ],
+    "pembahasan": "Kesiapan menghadapi kendala teknis (digital agility) mencakup penggunaan jalur cadangan (tethering), komunikasi proaktif dengan moderator, dan berbagi salinan materi agar agenda tetap berjalan mulus tanpa gangguan berarti (Skor 5)."
+  },
+  {
+    "id": 28,
+    "aspek": "TIK",
+    "soal": "Anda melihat seorang rekan kerja sedang mengunggah swafoto di media sosial pribadinya dari dalam ruang kerja. Tanpa disadari, di layar komputer di belakangnya terpampang jelas dokumen rahasia negara berisi data daftar penerima bantuan beserta NIK warga. Sebagai rekan yang menyadari hal tersebut, tindakan yang paling tepat adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mengingatkannya keesokan hari di kantor agar ke depan lebih berhati-hati saat mengambil gambar di area ruang kerja.",
+        "skor": 4
+      },
+      {
+        "label": "B",
+        "text": "Menyimpan tangkapan layar unggahan tersebut lalu langsung melaporkannya kepada atasan sebagai bentuk pelanggaran aturan.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Menuliskan komentar pada unggahan media sosialnya agar segera menghapus foto tersebut karena menampilkan data kerja.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Segera menghubungi secara pribadi dengan sopan agar bagian layar berisi data sensitif segera dihapus atau disamarkan.",
+        "skor": 5
+      },
+      {
+        "label": "E",
+        "text": "Membiarkannya saja karena unggahan tersebut berada di akun pribadi dan detail tulisan di layar kemungkinan sulit terbaca.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "Menjaga keamanan informasi digital membutuhkan respons cepat namun tetap etis. Menghubungi secara personal secepatnya agar unggahan segera diturunkan/disensor mencegah kebocoran data meluas tanpa mempermalukan rekan di ruang publik (Skor 5)."
+  },
+  {
+    "id": 29,
+    "aspek": "TIK",
+    "soal": "Pimpinan meminta Anda mempelajari sebuah perangkat lunak analisis data terbaru yang akan mulai digunakan seluruh instansi bulan depan. Namun, instansi belum menyediakan pelatihan resmi dan buku panduannya seluruhnya berbahasa Inggris dengan istilah teknis yang cukup rumit. Sikap Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menyampaikan kepada pimpinan bahwa aplikasi tersebut sulit dipelajari tanpa adanya pelatihan resmi atau sertifikasi khusus.",
+        "skor": 1
+      },
+      {
+        "label": "B",
+        "text": "Mempelajari fitur dasar saja seperlunya sambil berharap tidak diberikan tugas analisis data yang terlalu kompleks.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Menunggu hingga instansi mengadakan pelatihan resmi atau menyediakan panduan berbahasa Indonesia agar tidak keliru.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Meminta rekan yang lebih lancar berbahasa Inggris untuk mempelajarinya terlebih dahulu lalu menerangkannya kepada Anda.",
+        "skor": 4
+      },
+      {
+        "label": "E",
+        "text": "Belajar mandiri lewat dokumentasi, tutorial, dan data simulasi, lalu membuat catatan ringkas untuk dibagikan ke rekan tim.",
+        "skor": 5
+      }
+    ],
+    "pembahasan": "Kemandirian belajar teknologi (self-directed digital learning) dan kesediaan berbagi pengetahuan kepada tim merupakan ciri ASN adaptif di era transformasi digital (Skor 5)."
+  },
+  {
+    "id": 30,
+    "aspek": "TIK",
+    "soal": "Unit kerja Anda mengelola situs web resmi informasi layanan masyarakat. Suatu hari, Anda menemukan bahwa beberapa informasi prosedur dan tarif retribusi di situs web tersebut sudah kedaluwarsa karena belum diperbarui sejak regulasi baru terbit tiga bulan lalu, meskipun itu bukan bagian langsung dari tugas utama Anda. Tindakan Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menyiapkan rincian perubahan sesuai regulasi terbaru lalu menyampaikannya ke tim pengelola web dan atasan agar segera diperbarui.",
+        "skor": 5
+      },
+      {
+        "label": "B",
+        "text": "Mengirim pesan singkat kepada pengelola situs web bahwa ada beberapa ketentuan layanan yang sudah tidak sesuai aturan baru.",
+        "skor": 4
+      },
+      {
+        "label": "C",
+        "text": "Menyampaikan temuan tersebut secara santai saat makan siang bersama salah satu pegawai bagian teknologi informasi.",
+        "skor": 3
+      },
+      {
+        "label": "D",
+        "text": "Memberi tahu warga yang bertanya langsung di loket bahwa informasi tarif dan prosedur di situs web belum diperbarui.",
+        "skor": 2
+      },
+      {
+        "label": "E",
+        "text": "Membiarkannya karena pembaruan konten situs web sepenuhnya menjadi tanggung jawab unit humas dan pengelola sistem.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "Akurasi kanal informasi digital berdampak langsung pada kepercayaan masyarakat. Menginisiasi perbaikan dengan membawa data regulasi terbaru yang siap pakai membantu tim pengelola web melakukan pembaruan lebih cepat dan tepat (Skor 5)."
+  },
+  {
+    "id": 31,
+    "aspek": "Profesionalisme",
+    "soal": "Anda sedang mengerjakan dua tugas penting yang tenggat waktunya sama-sama jatuh pada hari Jumat sore: pertama, menyusun laporan kinerja triwulan yang menjadi tanggung jawab utama Anda; kedua, membantu menyiapkan bahan presentasi mendadak dari atasan untuk rapat pimpinan pusat. Pada hari Kamis siang, Anda menyadari bahwa jika dikerjakan sendirian secara berurutan tanpa penyesuaian, salah satu tugas berisiko tidak optimal. Langkah paling profesional yang Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menolak secara halus penyiapan bahan presentasi atasan karena laporan kinerja triwulan sudah dijadwalkan lebih awal.",
+        "skor": 2
+      },
+      {
+        "label": "B",
+        "text": "Memaksakan diri lembur hingga larut malam tanpa berdiskusi meski ketelitian berpotensi turun akibat kelelahan fisik.",
+        "skor": 4
+      },
+      {
+        "label": "C",
+        "text": "Mendahulukan bahan presentasi atasan dan membiarkan laporan triwulan terlambat tanpa menyampaikannya terlebih dahulu.",
+        "skor": 1
+      },
+      {
+        "label": "D",
+        "text": "Memetakan prioritas dan waktu kedua tugas, lalu berdiskusi jujur dengan atasan untuk menyepakati urutan atau dukungan kerja.",
+        "skor": 5
+      },
+      {
+        "label": "E",
+        "text": "Menyelesaikan kedua tugas dengan lebih cepat sambil mengurangi kedalaman uraian agar keduanya rampung sebelum Jumat sore.",
+        "skor": 3
+      }
+    ],
+    "pembahasan": "Profesionalisme bukan berarti diam-diam memaksakan diri hingga kualitas turun atau mengorbankan salah satu tugas. Mengelola prioritas dan mengomunikasikan beban kerja secara proaktif dengan opsi solusi kepada atasan menjamin mutu dan ketepatan waktu (Skor 5)."
+  },
+  {
+    "id": 32,
+    "aspek": "Profesionalisme",
+    "soal": "Setelah menyerahkan laporan analisis anggaran kepada atasan dan laporan tersebut sudah masuk agenda pembahasan rapat pimpinan besok pagi, Anda baru menyadari adanya kesalahan perhitungan pada salah satu tabel lampiran yang cukup memengaruhi angka proyeksi akhir. Tidak ada orang lain yang menyadari kesalahan tersebut saat ini. Sikap yang paling tepat Anda ambil adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menunggu rapat selesai, lalu jika kekeliruan tidak disadari peserta baru diperbaiki pada penyusunan laporan periode berikutnya.",
+        "skor": 3
+      },
+      {
+        "label": "B",
+        "text": "Segera memperbaiki hitungan, melaporkannya secara terbuka kepada atasan beserta revisi sebelum rapat, dan mengevaluasi ketelitian.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Memperbaiki file secara diam-diam lalu menggantinya saat rapat sudah berjalan apabila ada pihak yang menanyakan angka tersebut.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Membiarkannya saja dan berharap tidak ada peserta rapat yang mencermati angka pada tabel lampiran tersebut secara rinci.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Menginformasikan kepada atasan bahwa ada kekeliruan pada salah satu tabel tanpa langsung membawa berkas hasil perbaikannya.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Integritas dan akuntabilitas profesional menuntut keberanian mengakui kesalahan segera setelah diketahui, disertai tanggung jawab membawa solusi perbaikan sebelum menimbulkan dampak keputusan yang keliru (Skor 5)."
+  },
+  {
+    "id": 33,
+    "aspek": "Profesionalisme",
+    "soal": "Anda mendapat penugasan mendadak untuk mengikuti bimbingan teknis di luar kota selama tiga hari yang bertepatan dengan rencana liburan keluarga yang sudah Anda susun sejak sebulan lalu, meskipun tiket dan akomodasi masih bisa dijadwalkan ulang tanpa kerugian besar. Penugasan tersebut sangat strategis karena hanya Anda yang memahami substansi teknis program yang akan dibahas. Keputusan yang paling profesional adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menyatakan kurang sehat agar tidak terkesan menolak tugas dinas secara langsung padahal agenda keluarga sudah direncanakan.",
+        "skor": 1
+      },
+      {
+        "label": "B",
+        "text": "Meminta rekan kerja lain untuk menggantikan ke luar kota meskipun rekan tersebut belum menguasai substansi teknisnya.",
+        "skor": 4
+      },
+      {
+        "label": "C",
+        "text": "Menolak penugasan tersebut dengan alasan rencana liburan keluarga sudah disusun dan diajukan sejak satu bulan lalu.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Menerima tugas dengan penuh tanggung jawab, mengomunikasikan penjadwalan ulang ke keluarga, dan menyiapkan materi terbaik.",
+        "skor": 5
+      },
+      {
+        "label": "E",
+        "text": "Menerima penugasan tersebut dengan enggan lalu mengajukan izin pulang lebih awal pada hari kedua agar sempat berlibur.",
+        "skor": 3
+      }
+    ],
+    "pembahasan": "Ketika kepentingan dinas bersifat strategis dan tidak tergantikan sementara agenda pribadi masih dapat dijadwalkan ulang, mendahulukan tanggung jawab negara dengan sikap profesional dan komunikasi keluarga yang baik mencerminkan dedikasi tinggi (Skor 5)."
+  },
+  {
+    "id": 34,
+    "aspek": "Profesionalisme",
+    "soal": "Dalam sebuah rapat evaluasi, atasan Anda memberikan kritik yang cukup tajam terhadap metode kerja yang Anda terapkan dalam proyek terakhir di hadapan rekan-rekan satu bidang. Anda merasa sebagian kritik tersebut kurang tepat karena ada faktor kendala lapangan yang belum diketahui atasan. Respons paling profesional yang Anda tunjukkan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menyimak seluruh masukan dengan tenang dan terbuka, mencatat poin perbaikan, lalu menyampaikan fakta lapangan secara santun.",
+        "skor": 5
+      },
+      {
+        "label": "B",
+        "text": "Langsung memotong arahan atasan untuk menjelaskan pembelaan diri agar posisi Anda tidak terlihat kurang tepat di depan tim.",
+        "skor": 1
+      },
+      {
+        "label": "C",
+        "text": "Diam sepanjang rapat dengan ekspresi kurang nyaman lalu membicarakan kritik atasan kepada rekan kerja setelah rapat selesai.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Menerima seluruh kritik tanpa menyebut kendala di lapangan agar tidak terkesan membantah penilaian yang disampaikan atasan.",
+        "skor": 3
+      },
+      {
+        "label": "E",
+        "text": "Mengangguk setuju saat rapat berlangsung, kemudian mengirim pesan panjang berisi penjelasan pembelaan pada malam harinya.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Kedewasaan emosional dalam profesionalisme tampak dari kemampuan menerima kritik tanpa defensif, memilah masukan yang membangun, dan menyampaikan fakta lapangan secara objektif dan santun (Skor 5)."
+  },
+  {
+    "id": 35,
+    "aspek": "Profesionalisme",
+    "soal": "Seorang rekan kerja yang sangat dekat dengan Anda meminta bantuan agar Anda memanipulasi sedikit data kehadiran atau progres pekerjaannya pada laporan bulanan karena ia sedang mengalami masalah keluarga berat dan khawatir tunjangan kinerjanya dipotong. Sebagai pegawai yang menghargai persahabatan sekaligus aturan kerja, sikap Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menolak dengan tegas dan mengingatkannya bahwa mengubah data laporan dapat berujung pada pelaporan ke bagian kepegawaian.",
+        "skor": 3
+      },
+      {
+        "label": "B",
+        "text": "Membantu menyesuaikan data tersebut satu kali saja karena mempertimbangkan empati dan kedekatan hubungan pertemanan.",
+        "skor": 1
+      },
+      {
+        "label": "C",
+        "text": "Menyarankannya meminta bantuan kepada pegawai lain saja karena Anda tidak ingin ikut campur dalam urusan laporannya.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Menolak manipulasi data secara tegas namun empatik, menjelaskan risikonya, serta mengarahkan ke izin resmi atau diskusi atasan.",
+        "skor": 5
+      },
+      {
+        "label": "E",
+        "text": "Menolak secara halus namun membantu menyelesaikan sebagian pekerjaan yang tertinggal agar laporan tetap sesuai kondisi fakta.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Profesionalisme menuntut ketegasan menjaga integritas data tanpa kehilangan empati. Menolak manipulasi secara santun sembari mengarahkan pada mekanisme resmi (izin/komunikasi dengan atasan) menjaga etika kerja dan tetap mendukung rekan secara benar (Skor 5)."
+  },
+  {
+    "id": 36,
+    "aspek": "Profesionalisme",
+    "soal": "Anda ditempatkan pada posisi baru yang menuntut kemampuan penyusunan anggaran berbasis kinerja, padahal latar belakang pendidikan dan pengalaman Anda sebelumnya lebih banyak di bidang hukum administrasi. Beberapa tugas awal terasa sangat asing dan memakan waktu lebih lama dari biasanya. Sikap Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Meminta rekan satu tim yang berlatar belakang akuntansi mengerjakan bagian hitungan sementara Anda fokus pada bagian narasi.",
+        "skor": 3
+      },
+      {
+        "label": "B",
+        "text": "Menjadikannya ruang belajar, mendalami aturan anggaran, berdiskusi dengan mentor atau rekan senior, dan mengevaluasi berkala.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Segera mengajukan permohonan mutasi ke unit lain karena tugas baru dinilai kurang sesuai dengan latar belakang pendidikan.",
+        "skor": 1
+      },
+      {
+        "label": "D",
+        "text": "Mengerjakan tugas seadanya dengan mengikuti format tahun sebelumnya tanpa mendalami dasar perhitungan anggarannya.",
+        "skor": 2
+      },
+      {
+        "label": "E",
+        "text": "Mempelajari aturan penyusunan anggaran sedikit demi sedikit di waktu luang sambil tetap menjalankan tugas sesuai arahan.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Sikap pembelajar (growth mindset) dan komitmen meningkatkan kompetensi sesuai tuntutan jabatan adalah inti profesionalisme ASN. Proaktif belajar dari regulasi dan mentor mempercepat penguasaan tugas baru (Skor 5)."
+  },
+  {
+    "id": 37,
+    "aspek": "Profesionalisme",
+    "soal": "Menjelang tahun politik pemilihan kepala daerah, seorang tokoh yang masih memiliki hubungan kekerabatan dengan Anda mencalonkan diri. Ia mengajak Anda membantu mengoordinasikan dukungan warga di lingkungan tempat tinggal Anda pada akhir pekan dengan dalih kegiatan tersebut dilakukan di luar jam kerja dan tidak memakai seragam dinas. Sikap Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Membantu secara diam-diam di balik layar selama tidak tampil di kegiatan terbuka maupun mengunggahnya ke media sosial.",
+        "skor": 1
+      },
+      {
+        "label": "B",
+        "text": "Menolak ajakan tersebut dan membatasi komunikasi dengan keluarga besar sampai tahapan pemilihan kepala daerah berakhir.",
+        "skor": 3
+      },
+      {
+        "label": "C",
+        "text": "Turut hadir di acara kampanye sekadar untuk menghormati hubungan keluarga tanpa ikut menyampaikan ajakan atau sambutan.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Menolak menjadi koordinator kegiatan, namun tetap bersedia memberi masukan arah komunikasi secara pribadi di rumah.",
+        "skor": 4
+      },
+      {
+        "label": "E",
+        "text": "Menolak santun dan tegas karena netralitas ASN berlaku sepanjang waktu, sambil tetap menjaga hubungan keluarga secara wajar.",
+        "skor": 5
+      }
+    ],
+    "pembahasan": "Netralitas ASN merupakan prinsip profesionalisme mutlak yang berlaku 24 jam, termasuk di luar jam dinas dan tanpa seragam. Menolak secara santun dan tegas sembari menjaga silaturahmi secara proporsional adalah sikap paling tepat (Skor 5)."
+  },
+  {
+    "id": 38,
+    "aspek": "Profesionalisme",
+    "soal": "Dalam sebuah kegiatan pengadaan barang dan jasa di instansi Anda, salah satu penyedia barang yang merupakan teman lama Anda menawarkan kerja sama informal: ia meminta informasi perkiraan harga penawaran peserta lain agar perusahaannya bisa menang, dan berjanji akan memberikan kualitas barang terbaik bagi instansi. Tindakan Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Tidak membalas pesan tersebut dan langsung memblokir kontaknya tanpa memberikan penjelasan apa pun mengenai aturan pengadaan.",
+        "skor": 3
+      },
+      {
+        "label": "B",
+        "text": "Memberikan gambaran kisaran umum saja tanpa angka pasti agar hubungan tetap terjaga dan instansi memperoleh barang bagus.",
+        "skor": 1
+      },
+      {
+        "label": "C",
+        "text": "Menolak tegas, menjaga kerahasiaan dokumen pengadaan, menekankan persaingan sehat, serta melapor bila ada intervensi lanjutan.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Menolak permintaan tersebut secara halus namun tetap memberi masukan bagian mana dari penawarannya yang perlu dibenahi.",
+        "skor": 2
+      },
+      {
+        "label": "E",
+        "text": "Menolak dengan tegas sambil menjelaskan bahwa seluruh penyedia mengikuti ketentuan dan sistem yang sama dalam pengadaan.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Menjaga integritas, kerahasiaan informasi jabatan, dan persaingan usaha yang sehat adalah wujud profesionalisme tertinggi. Penolakan tegas disertai kesiapan melaporkan upaya intervensi melindungi instansi dari praktik KKN (Skor 5)."
+  },
+  {
+    "id": 39,
+    "aspek": "Anti Radikalisme",
+    "soal": "Anda tergabung dalam grup pesan alumni sekolah yang cukup aktif. Akhir-akhir ini, salah satu anggota grup sering membagikan artikel dan potongan video provokatif yang mempertanyakan keabsahan dasar negara Pancasila serta mengajak anggota grup untuk menolak sistem pemerintahan yang sah karena dianggap tidak sesuai dengan keyakinan tertentu. Sebagian anggota mulai terpancing berdebat keras. Sebagai ASN yang menjadi bagian dari grup tersebut, sikap Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menanggapi dengan tenang dan objektif soal nilai Pancasila, mengajak menjaga ruang diskusi, serta melapor jika ajakan anti-NKRI berlanjut.",
+        "skor": 5
+      },
+      {
+        "label": "B",
+        "text": "Membalas dengan kalimat tegas yang menyudutkan pengirim pesan agar yang bersangkutan merasa malu dan menghentikan unggahannya.",
+        "skor": 2
+      },
+      {
+        "label": "C",
+        "text": "Membiarkan pesan-pesan tersebut lewat begitu saja karena menganggapnya hanya ungkapan pendapat pribadi di grup obrolan.",
+        "skor": 1
+      },
+      {
+        "label": "D",
+        "text": "Langsung keluar dari grup tersebut tanpa menuliskan tanggapan apa pun agar tidak terseret perdebatan di dalam grup.",
+        "skor": 3
+      },
+      {
+        "label": "E",
+        "text": "Menghubungi pengelola grup secara pribadi untuk meminta agar anggota tersebut ditegur karena melewati batas aturan diskusi.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Sikap anti radikalisme menuntut ketegasan ideologis yang dibalut komunikasi persuasif dan menyejukkan. Memberikan narasi pemersatu berbasis Pancasila dan memanfaatkan mekanisme pelaporan resmi bila ajakan anti-NKRI berlanjut adalah langkah paling tepat (Skor 5)."
+  },
+  {
+    "id": 40,
+    "aspek": "Anti Radikalisme",
+    "soal": "Di lingkungan kantor Anda, terdapat seorang rekan kerja baru yang belakangan menunjukkan perubahan sikap mencolok: ia menolak mengikuti upacara bendera dengan alasan penghormatan bendera bertentangan dengan pemahamannya, sering mengisolasi diri dari rekan yang berbeda keyakinan, dan kerap menyebarkan selebaran kajian tertutup yang bernada intoleran di meja-meja pegawai. Langkah yang paling tepat Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Menjaga jarak dengannya dan mengajak rekan kerja lain agar tidak lagi menjalin komunikasi dengannya selama berada di kantor.",
+        "skor": 2
+      },
+      {
+        "label": "B",
+        "text": "Mengajak berdialog persuasif tanpa menghakimi sambil melaporkan indikasi intoleransi dan penolakan simbol negara ke atasan.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Langsung melaporkan rekan tersebut kepada pihak kepolisian tanpa menyampaikannya terlebih dahulu kepada pimpinan unit kerja.",
+        "skor": 4
+      },
+      {
+        "label": "D",
+        "text": "Mengumpulkan dan membuang seluruh selebaran yang dibagikan di meja pegawai tanpa memberitahukannya kepada siapa pun.",
+        "skor": 3
+      },
+      {
+        "label": "E",
+        "text": "Membiarkannya saja selama tugas-tugas pekerjaan harian yang menjadi tanggung jawabnya masih diselesaikan tepat waktu.",
+        "skor": 1
+      }
+    ],
+    "pembahasan": "Deteksi dini radikalisme di lingkungan ASN memadukan pendekatan persuasif/dialogis dengan pelaporan berjenjang kepada pimpinan/unit pembinaan. Mengisolasi justru memperburuk radikalisasi, sedangkan membiarkan berbahaya bagi keutuhan organisasi (Skor 5)."
+  },
+  {
+    "id": 41,
+    "aspek": "Anti Radikalisme",
+    "soal": "Sebuah pesan berantai di aplikasi percakapan keluarga menyebarkan kabar bohong (hoaks) yang menuduh kelompok agama tertentu merusak rumah ibadah di daerah lain, lengkap dengan ajakan untuk melakukan aksi balasan dan boikot sosial. Beberapa anggota keluarga Anda yang berusia lanjut tampak percaya dan hampir meneruskan pesan tersebut ke grup warga sekitar. Tindakan yang paling tepat Anda lakukan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mengecek fakta ke sumber kredibel atau kanal cek fakta, lalu meluruskan di grup keluarga secara santun sambil mengingatkan bahaya SARA.",
+        "skor": 5
+      },
+      {
+        "label": "B",
+        "text": "Menegur pengirim pesan dengan nada keras karena menyebarkan informasi keliru yang berpotensi memicu konflik antarwarga.",
+        "skor": 2
+      },
+      {
+        "label": "C",
+        "text": "Membiarkannya saja agar tidak terkesan menggurui anggota keluarga yang usianya lebih senior di dalam grup tersebut.",
+        "skor": 1
+      },
+      {
+        "label": "D",
+        "text": "Menghapus pesan tersebut dari perangkat Anda sendiri supaya tidak ikut menyebarkannya ke obrolan atau grup yang lain.",
+        "skor": 3
+      },
+      {
+        "label": "E",
+        "text": "Meminta anggota keluarga agar tidak meneruskan pesan tersebut tanpa menyertakan penjelasan atau rujukan fakta pembanding.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Hoaks bernuansa SARA merupakan bahan bakar utama konflik sosial dan radikalisme. Melakukan cek fakta dan meluruskan informasi secara santun di lingkar terdekat (keluarga) mencegah eskalasi kebencian secara efektif (Skor 5)."
+  },
+  {
+    "id": 42,
+    "aspek": "Anti Radikalisme",
+    "soal": "Sebagai ketua panitia kegiatan pembinaan kepemudaan di tingkat kecamatan, Anda menerima usulan dari sekelompok warga untuk mengundang seorang penceramah yang populer di media sosial. Namun, setelah Anda telusuri rekam jejaknya, penceramah tersebut beberapa kali menyampaikan materi yang merendahkan kelompok lain dan menyiratkan penolakan terhadap keberagaman budaya lokal. Sikap Anda adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Tetap mengundang penceramah tersebut demi menghargai usulan warga namun berpesan agar tidak menyinggung isu yang sensitif.",
+        "skor": 3
+      },
+      {
+        "label": "B",
+        "text": "Menyampaikan hasil penelusuran secara objektif di rapat panitia, menjaga moderasi, serta mengusulkan narasumber yang menyejukkan.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Menolak usulan warga tersebut secara langsung tanpa memberikan penjelasan agar diskusi di forum tidak berlarut-larut.",
+        "skor": 2
+      },
+      {
+        "label": "D",
+        "text": "Menyetujui usulan tersebut karena nama besar penceramah diperkirakan akan menarik banyak peserta untuk hadir di kegiatan.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Menyerahkan keputusan sepenuhnya kepada pimpinan wilayah agar Anda tidak menerima keberatan dari pihak yang mengusulkan.",
+        "skor": 4
+      }
+    ],
+    "pembahasan": "Pencegahan radikalisme mencakup kurasi narasumber dalam kegiatan publik. Menyampaikan pertimbangan secara objektif dan menawarkan alternatif narasumber yang moderat menjaga persatuan sekaligus menghargai proses musyawarah (Skor 5)."
+  },
+  {
+    "id": 43,
+    "aspek": "Anti Radikalisme",
+    "soal": "Saat sedang berdiskusi santai di ruang istirahat kantor, seorang rekan melontarkan pernyataan bahwa aksi kekerasan atas nama ideologi tertentu yang baru saja diberitakan di televisi bisa dimaklumi sebagai bentuk perlawanan terhadap ketidakadilan. Pernyataan tersebut membuat suasana ruangan menjadi hening dan tidak nyaman. Sebagai ASN, respons yang paling tepat Anda sampaikan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Membenarkan sebagian sudut pandang mengenai ketidakadilan lalu menyarankan agar topik tersebut tidak dibahas di lingkungan kantor.",
+        "skor": 4
+      },
+      {
+        "label": "B",
+        "text": "Menegaskan dengan tenang bahwa ketidakadilan ditempuh lewat jalur hukum dan konstitusi, sedangkan kekerasan tidak dibenarkan.",
+        "skor": 5
+      },
+      {
+        "label": "C",
+        "text": "Mengalihkan pembicaraan ke topik pekerjaan lain agar suasana ruang istirahat kembali cair tanpa menanggapi pernyataan tersebut.",
+        "skor": 3
+      },
+      {
+        "label": "D",
+        "text": "Tetap diam karena menilai setiap individu memiliki kebebasan untuk menyampaikan pendapatnya dalam sistem demokrasi.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Menegurnya dengan keras di hadapan rekan lain karena pandangan membenarkan kekerasan dinilai tidak pantas bagi pegawai.",
+        "skor": 2
+      }
+    ],
+    "pembahasan": "Pembenaran terhadap kekerasan (justifikasi teror) adalah indikator awal paham radikal yang tidak boleh dibiarkan. Menegaskan secara tenang dan berwibawa bahwa kekerasan tidak pernah bisa dibenarkan serta mengarahkan pada jalur konstitusional adalah sikap anti radikalisme yang tepat (Skor 5)."
+  },
+  {
+    "id": 44,
+    "aspek": "Anti Radikalisme",
+    "soal": "Anda adalah pengurus karang taruna sekaligus ASN di lingkungan tempat tinggal Anda. Belakangan Anda mendengar kabar bahwa ada sekelompok pendatang baru yang mengadakan pertemuan tertutup secara rutin pada malam hari di sebuah rumah kontrakan dan melarang warga sekitar mengetahui aktivitas mereka, sehingga memicu kecurigaan sekaligus gosip liar di kalangan warga yang berpotensi memicu aksi main hakim sendiri. Langkah paling bijak yang Anda ambil adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Meminta pengurus RT setempat untuk segera meminta para pendatang baru meninggalkan lingkungan demi menjaga ketenangan warga.",
+        "skor": 4
+      },
+      {
+        "label": "B",
+        "text": "Mengabaikan kabar tersebut karena setiap orang memiliki hak privasi untuk mengadakan pertemuan di rumah yang disewanya.",
+        "skor": 2
+      },
+      {
+        "label": "C",
+        "text": "Mengajak warga dan pemuda setempat mendatangi lokasi tersebut pada malam itu juga untuk membubarkan pertemuan secara langsung.",
+        "skor": 1
+      },
+      {
+        "label": "D",
+        "text": "Berkoordinasi dengan RT/RW, tokoh warga, dan aparat kewilayahan untuk pendataan persuasif serta mencegah aksi main hakim sendiri.",
+        "skor": 5
+      },
+      {
+        "label": "E",
+        "text": "Membagikan informasi kecurigaan tersebut ke grup warga kelurahan agar masyarakat sekitar lebih berhati-hati terhadap pendatang.",
+        "skor": 3
+      }
+    ],
+    "pembahasan": "Kewaspadaan dini terhadap potensi aktivitas mencurigakan harus dijalankan melalui jalur resmi (RT/RW dan aparat kewilayahan) dengan tetap menjaga ketertiban hukum serta mencegah tindakan main hakim sendiri oleh warga (Skor 5)."
+  },
+  {
+    "id": 45,
+    "aspek": "Anti Radikalisme",
+    "soal": "Instansi Anda menyelenggarakan program sosialisasi wawasan kebangsaan dan penguatan nilai-nilai Pancasila bagi pegawai milenial dan generasi Z. Namun, beberapa pegawai muda mengeluhkan bahwa format acara ceramah satu arah terasa membosankan dan kurang relevan dengan tantangan keseharian mereka di era digital. Sebagai bagian dari tim penyelenggara, inovasi yang paling tepat Anda usulkan adalah...",
+    "opsi": [
+      {
+        "label": "A",
+        "text": "Mengundang tokoh populer di media sosial untuk mengisi sesi hiburan di sela-sela penyampaian materi wawasan kebangsaan.",
+        "skor": 4
+      },
+      {
+        "label": "B",
+        "text": "Tetap memakai pola ceramah panjang namun memperketat absensi dan menambahkan kuis berhadiah agar peserta tetap mengikuti.",
+        "skor": 2
+      },
+      {
+        "label": "C",
+        "text": "Mengemas secara interaktif lewat studi kasus digital, simulasi tangkal hoaks/intoleransi, dan proyek kampanye moderasi bersama.",
+        "skor": 5
+      },
+      {
+        "label": "D",
+        "text": "Mengganti pertemuan tatap muka dengan mengirimkan bahan bacaan PDF mengenai nilai Pancasila melalui email pegawai.",
+        "skor": 1
+      },
+      {
+        "label": "E",
+        "text": "Memangkas durasi pemaparan materi menjadi tiga puluh menit saja supaya pegawai muda tidak merasa terlalu jenuh.",
+        "skor": 3
+      }
+    ],
+    "pembahasan": "Penguatan ideologi Pancasila dan anti radikalisme bagi generasi muda jauh lebih efektif jika bersifat partisipatif, kontekstual dengan dunia digital, dan berorientasi aksi nyata—bukan sekadar indoktrinasi satu arah (Skor 5)."
+  }
+];
+
+const CONFIG = {
+  EXAM_DURATION_MINUTES: 60,
+  PASSING_GRADE: 166,
+  STORAGE_KEY: "cat_tkp_hots_state_v5",
+  GOOGLE_SHEET_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbxD_GzVA2HJvlwwN3DO5jw7sIBXoEKRthG14EsWfBicylZmuGh7gMcUqy9YirahFgjyXQ/exec"
+};
+
+let state = {
+  participant: { nama: "", kontak: "", instansi: "" },
+  currentIndex: 0,
+  answers: {},
+  doubts: {},
+  remainingSeconds: CONFIG.EXAM_DURATION_MINUTES * 60,
+  finished: false
+};
+
+let timerId = null;
+let latestResult = null;
+
+const screens = {
+  start: document.getElementById("start-screen"),
+  exam: document.getElementById("exam-screen"),
+  result: document.getElementById("result-screen")
+};
+
+const dom = {
+  form: document.getElementById("participant-form"),
+  btnStart: document.getElementById("btn-start-exam"),
+  startErrorBox: document.getElementById("start-error-box"),
+  inputNama: document.getElementById("input-nama"),
+  inputKontak: document.getElementById("input-kontak"),
+  inputInstansi: document.getElementById("input-instansi"),
+  headerParticipant: document.getElementById("header-participant"),
+  progressText: document.getElementById("progress-text"),
+  progressPct: document.getElementById("progress-pct"),
+  progressBarFill: document.getElementById("progress-bar-fill"),
+  timerBox: document.getElementById("timer-box"),
+  qNumberBadge: document.getElementById("q-number-badge"),
+  qAspekBadge: document.getElementById("q-aspek-badge"),
+  questionText: document.getElementById("question-text"),
+  optionsContainer: document.getElementById("options-container"),
+  questionGrid: document.getElementById("question-grid"),
+  doubtCounter: document.getElementById("doubt-counter"),
+  btnPrev: document.getElementById("btn-prev"),
+  btnNext: document.getElementById("btn-next"),
+  btnDoubt: document.getElementById("btn-doubt"),
+  btnFinishTop: document.getElementById("btn-finish-top"),
+  btnFinishSide: document.getElementById("btn-finish-side"),
+  modal: document.getElementById("confirm-modal"),
+  confirmMessage: document.getElementById("confirm-message"),
+  btnCancelFinish: document.getElementById("btn-cancel-finish"),
+  btnConfirmFinish: document.getElementById("btn-confirm-finish"),
+  resNama: document.getElementById("res-nama"),
+  resMeta: document.getElementById("res-meta"),
+  resScore: document.getElementById("res-score"),
+  resStatusBadge: document.getElementById("res-status-badge"),
+  sheetSyncStatus: document.getElementById("sheet-sync-status"),
+  aspekBreakdown: document.getElementById("aspek-breakdown"),
+  reviewList: document.getElementById("review-list"),
+  filterAspek: document.getElementById("filter-aspek"),
+  btnDownloadPdf: document.getElementById("btn-download-pdf"),
+  btnRetry: document.getElementById("btn-retry")
+};
+
+function showStartError(msg) {
+  if (!dom.startErrorBox) return;
+  dom.startErrorBox.textContent = msg;
+  dom.startErrorBox.classList.remove("hidden");
+}
+
+function clearStartError() {
+  if (!dom.startErrorBox) return;
+  dom.startErrorBox.textContent = "";
+  dom.startErrorBox.classList.add("hidden");
+}
+
+function switchScreen(name) {
+  Object.keys(screens).forEach((k) => {
+    screens[k].classList.toggle("active", k === name);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function persistState() {
+  try {
+    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state));
+  } catch (_) {}
+}
+
+function beginSimulation() {
+  clearStartError();
+  const namaVal = (dom.inputNama.value || "").trim();
+  const kontakVal = (dom.inputKontak.value || "").trim();
+  const instansiVal = (dom.inputInstansi.value || "").trim() || "-";
+
+  if (!namaVal) {
+    showStartError("Silakan isi Nama Lengkap terlebih dahulu.");
+    dom.inputNama.focus();
+    return;
+  }
+  if (!kontakVal) {
+    showStartError("Silakan isi Email atau nomor WhatsApp terlebih dahulu.");
+    dom.inputKontak.focus();
+    return;
+  }
+
+  state = {
+    participant: { nama: namaVal, kontak: kontakVal, instansi: instansiVal },
+    currentIndex: 0,
+    answers: {},
+    doubts: {},
+    remainingSeconds: CONFIG.EXAM_DURATION_MINUTES * 60,
+    finished: false
+  };
+  persistState();
+  enterExam();
+}
+
+dom.form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  beginSimulation();
+});
+
+dom.btnStart.addEventListener("click", (e) => {
+  e.preventDefault();
+  beginSimulation();
+});
+
+function enterExam() {
+  dom.headerParticipant.textContent = state.participant.nama;
+  switchScreen("exam");
+  buildGrid();
+  renderQuestion();
+  refreshProgress();
+  runTimer();
+}
+
+function runTimer() {
+  clearInterval(timerId);
+  paintTimer();
+  timerId = setInterval(() => {
+    state.remainingSeconds -= 1;
+    if (state.remainingSeconds <= 0) {
+      state.remainingSeconds = 0;
+      paintTimer();
+      clearInterval(timerId);
+      completeExam(true);
+      return;
+    }
+    paintTimer();
+    if (state.remainingSeconds % 5 === 0) persistState();
+  }, 1000);
+}
+
+function paintTimer() {
+  const m = Math.floor(state.remainingSeconds / 60);
+  const s = state.remainingSeconds % 60;
+  dom.timerBox.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  dom.timerBox.classList.toggle("is-critical", state.remainingSeconds <= 300);
+}
+
+function selectOption(questionId, label) {
+  state.answers[questionId] = label;
+  persistState();
+  renderQuestion();
+  refreshProgress();
+}
+
+function renderQuestion() {
+  const q = TKP_QUESTIONS[state.currentIndex];
+  if (!q) return;
+  dom.qNumberBadge.textContent = `Soal ${state.currentIndex + 1} / ${TKP_QUESTIONS.length}`;
+  dom.qAspekBadge.textContent = q.aspek;
+  dom.questionText.textContent = q.soal;
+
+  const picked = state.answers[q.id] || null;
+  dom.optionsContainer.innerHTML = "";
+
+  q.opsi.forEach((opt) => {
+    const row = document.createElement("div");
+    row.className = "opt-row" + (picked === opt.label ? " is-selected" : "");
+    row.setAttribute("role", "radio");
+    row.setAttribute("aria-checked", String(picked === opt.label));
+    row.tabIndex = 0;
+
+    row.innerHTML = `
+      <span class="opt-key">${opt.label}</span>
+      <span class="opt-copy">${opt.text}</span>
+    `;
+    const choose = () => selectOption(q.id, opt.label);
+    row.addEventListener("click", choose);
+    row.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        choose();
+      }
+    });
+    dom.optionsContainer.appendChild(row);
+  });
+
+  const isDoubt = Boolean(state.doubts[q.id]);
+  dom.btnDoubt.classList.toggle("is-active", isDoubt);
+  dom.btnDoubt.textContent = isDoubt ? "Ragu-ragu (Aktif)" : "Ragu-ragu";
+
+  dom.btnPrev.disabled = state.currentIndex === 0;
+  dom.btnNext.textContent = state.currentIndex === TKP_QUESTIONS.length - 1 ? "Selesai ✓" : "Selanjutnya →";
+  syncGridStates();
+}
+
+function buildGrid() {
+  dom.questionGrid.innerHTML = "";
+  TKP_QUESTIONS.forEach((_, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "num-btn";
+    btn.textContent = idx + 1;
+    btn.addEventListener("click", () => {
+      state.currentIndex = idx;
+      persistState();
+      renderQuestion();
+    });
+    dom.questionGrid.appendChild(btn);
+  });
+  syncGridStates();
+}
+
+function syncGridStates() {
+  const btns = dom.questionGrid.querySelectorAll(".num-btn");
+  btns.forEach((btn, idx) => {
+    const q = TKP_QUESTIONS[idx];
+    btn.className = "num-btn";
+    if (state.doubts[q.id]) btn.classList.add("is-doubt");
+    else if (state.answers[q.id]) btn.classList.add("is-answered");
+    if (idx === state.currentIndex) btn.classList.add("is-current");
+  });
+  dom.doubtCounter.textContent = `${Object.keys(state.doubts).length} ragu`;
+}
+
+function refreshProgress() {
+  const ans = Object.keys(state.answers).length;
+  const total = TKP_QUESTIONS.length;
+  const pct = Math.round((ans / total) * 100);
+  dom.progressText.textContent = `${ans} / ${total} Terjawab`;
+  dom.progressPct.textContent = `${pct}%`;
+  dom.progressBarFill.style.width = `${pct}%`;
+}
+
+document.addEventListener("keydown", (e) => {
+  if (!screens.exam.classList.contains("active")) return;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+  const q = TKP_QUESTIONS[state.currentIndex];
+  const keyMap = { a: "A", b: "B", c: "C", d: "D", e: "E", "1": "A", "2": "B", "3": "C", "4": "D", "5": "E" };
+  const mapped = keyMap[e.key.toLowerCase()];
+  if (mapped && q) {
+    selectOption(q.id, mapped);
+  } else if (e.key === "ArrowRight" && state.currentIndex < TKP_QUESTIONS.length - 1) {
+    state.currentIndex += 1;
+    persistState();
+    renderQuestion();
+  } else if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+    state.currentIndex -= 1;
+    persistState();
+    renderQuestion();
+  }
+});
+
+dom.btnPrev.addEventListener("click", () => {
+  if (state.currentIndex > 0) {
+    state.currentIndex -= 1;
+    persistState();
+    renderQuestion();
+  }
+});
+
+dom.btnNext.addEventListener("click", () => {
+  if (state.currentIndex < TKP_QUESTIONS.length - 1) {
+    state.currentIndex += 1;
+    persistState();
+    renderQuestion();
+  } else {
+    showFinishModal();
+  }
+});
+
+dom.btnDoubt.addEventListener("click", () => {
+  const q = TKP_QUESTIONS[state.currentIndex];
+  if (state.doubts[q.id]) delete state.doubts[q.id];
+  else state.doubts[q.id] = true;
+  persistState();
+  renderQuestion();
+});
+
+function showFinishModal() {
+  const answered = Object.keys(state.answers).length;
+  const kosong = TKP_QUESTIONS.length - answered;
+  const ragu = Object.keys(state.doubts).length;
+  let text = `Terjawab ${answered} dari ${TKP_QUESTIONS.length} soal.`;
+  if (kosong > 0) text += ` ${kosong} soal kosong (skor 0).`;
+  if (ragu > 0) text += ` ${ragu} soal masih ditandai ragu-ragu.`;
+  text += " Yakin ingin mengumpulkan jawaban?";
+  dom.confirmMessage.textContent = text;
+  dom.modal.classList.remove("hidden");
+}
+
+dom.btnFinishTop.addEventListener("click", showFinishModal);
+dom.btnFinishSide.addEventListener("click", showFinishModal);
+dom.btnCancelFinish.addEventListener("click", () => dom.modal.classList.add("hidden"));
+dom.btnConfirmFinish.addEventListener("click", () => {
+  dom.modal.classList.add("hidden");
+  completeExam(false);
+});
+
+function completeExam(autoSubmitted) {
+  clearInterval(timerId);
+  state.finished = true;
+  try { localStorage.removeItem(CONFIG.STORAGE_KEY); } catch (_) {}
+
+  const elapsed = CONFIG.EXAM_DURATION_MINUTES * 60 - state.remainingSeconds;
+  const durasi = `${Math.floor(elapsed / 60)}m ${elapsed % 60}d`;
+
+  let totalScore = 0;
+  let answeredCount = 0;
+  const aspekStats = {};
+
+  const details = TKP_QUESTIONS.map((q) => {
+    if (!aspekStats[q.aspek]) aspekStats[q.aspek] = { score: 0, maxScore: 0, count: 0 };
+    aspekStats[q.aspek].maxScore += 5;
+    aspekStats[q.aspek].count += 1;
+
+    const userLabel = state.answers[q.id] || null;
+    const userOpt = q.opsi.find((o) => o.label === userLabel) || null;
+    const bestOpt = q.opsi.find((o) => o.skor === 5);
+    const earned = userOpt ? userOpt.skor : 0;
+
+    if (userOpt) answeredCount += 1;
+    totalScore += earned;
+    aspekStats[q.aspek].score += earned;
+
+    return { ...q, userLabel, userOpt, bestOpt, earned };
+  });
+
+  const passed = totalScore >= CONFIG.PASSING_GRADE;
+  latestResult = {
+    participant: state.participant,
+    totalScore,
+    maxScore: TKP_QUESTIONS.length * 5,
+    passed,
+    statusText: passed ? "MEMENUHI PASSING GRADE" : "BELUM MEMENUHI PASSING GRADE",
+    answeredCount,
+    durasi,
+    timestamp: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }),
+    autoSubmitted,
+    aspekStats,
+    details
+  };
+
+  renderResult(latestResult);
+  pushToGoogleSheet(latestResult);
+}
+
+function renderResult(res) {
+  switchScreen("result");
+  dom.resNama.textContent = res.participant.nama;
+  dom.resMeta.textContent = `${res.participant.kontak} • Instansi: ${res.participant.instansi} • Durasi: ${res.durasi} • ${res.timestamp}`;
+  dom.resScore.textContent = res.totalScore;
+  dom.resStatusBadge.textContent = `${res.statusText} (PG ${CONFIG.PASSING_GRADE})`;
+  dom.resStatusBadge.className = "badge-status " + (res.passed ? "st-pass" : "st-fail");
+
+  dom.aspekBreakdown.innerHTML = "";
+  Object.entries(res.aspekStats).forEach(([aspek, st]) => {
+    const pct = Math.round((st.score / st.maxScore) * 100);
+    const div = document.createElement("div");
+    div.className = "aspek-box";
+    div.innerHTML = `
+      <div class="aspek-box-top"><span>${aspek}</span><span>${st.score}/${st.maxScore} (${pct}%)</span></div>
+      <div class="bar-bg"><div class="bar-val" style="width:${pct}%"></div></div>
+    `;
+    dom.aspekBreakdown.appendChild(div);
+  });
+
+  dom.filterAspek.value = "ALL";
+  renderReview("ALL");
+}
+
+function renderReview(filter) {
+  if (!latestResult) return;
+  dom.reviewList.innerHTML = "";
+  const list = filter === "ALL" ? latestResult.details : latestResult.details.filter((d) => d.aspek === filter);
+
+  list.forEach((item) => {
+    const pillCls = item.earned === 5 ? "pts-5" : item.earned >= 3 ? "pts-mid" : "pts-low";
+    const optsHtml = item.opsi.map((opt) => {
+      const cls = [
+        "rev-opt",
+        opt.skor === 5 ? "is-best" : "",
+        item.userLabel === opt.label ? "is-picked" : ""
+      ].filter(Boolean).join(" ");
+      const flags = [
+        item.userLabel === opt.label ? "Pilihan Anda" : "",
+        opt.skor === 5 ? "Skor Maksimal" : ""
+      ].filter(Boolean).join(" • ");
+      return `<div class="${cls}"><strong>${opt.label} (Skor ${opt.skor})</strong>${flags ? ` — <em>${flags}</em>` : ""}<br/>${opt.text}</div>`;
+    }).join("");
+
+    const card = document.createElement("div");
+    card.className = "review-card";
+    card.innerHTML = `
+      <div class="review-card-head">
+        <div><strong>No. ${item.id}</strong> <span class="aspek-chip">${item.aspek}</span></div>
+        <span class="pts-pill ${pillCls}">Skor: ${item.earned} / 5</span>
+      </div>
+      <p class="review-stem">${item.soal}</p>
+      <div>${optsHtml}</div>
+      <div class="rev-note"><strong>Pembahasan:</strong> ${item.pembahasan}</div>
+    `;
+    dom.reviewList.appendChild(card);
+  });
+}
+
+dom.filterAspek.addEventListener("change", (e) => renderReview(e.target.value));
+dom.btnRetry.addEventListener("click", () => {
+  try { localStorage.removeItem(CONFIG.STORAGE_KEY); } catch (_) {}
+  switchScreen("start");
+});
+
+async function pushToGoogleSheet(res) {
+  if (!CONFIG.GOOGLE_SHEET_WEBAPP_URL) {
+    dom.sheetSyncStatus.className = "sync-note sync-warn";
+    dom.sheetSyncStatus.textContent =
+      "Google Sheets belum terhubung. Pembahasan PDF tetap bisa diunduh.";
+    return;
+  }
+
+  const payload = {
+    timestamp: res.timestamp,
+    nama: res.participant.nama,
+    kontak: res.participant.kontak,
+    instansi: res.participant.instansi,
+    totalScore: res.totalScore,
+    status: res.statusText,
+    terjawab: `${res.answeredCount}/45`,
+    durasi: res.durasi,
+    pelayananPublik: res.aspekStats["Pelayanan Publik"]?.score ?? 0,
+    jejaringKerja: res.aspekStats["Jejaring Kerja"]?.score ?? 0,
+    sosialBudaya: res.aspekStats["Sosial Budaya"]?.score ?? 0,
+    tik: res.aspekStats["TIK"]?.score ?? 0,
+    profesionalisme: res.aspekStats["Profesionalisme"]?.score ?? 0,
+    antiRadikalisme: res.aspekStats["Anti Radikalisme"]?.score ?? 0
+  };
+
+  try {
+    await fetch(CONFIG.GOOGLE_SHEET_WEBAPP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    dom.sheetSyncStatus.className = "sync-note sync-ok";
+    dom.sheetSyncStatus.textContent = "Nilai berhasil dikirim dan direkap ke Google Sheets.";
+  } catch (err) {
+    dom.sheetSyncStatus.className = "sync-note sync-warn";
+    dom.sheetSyncStatus.textContent = "Pengiriman ke Google Sheets gagal. Cek URL Web App atau koneksi internet.";
+  }
+}
+
+dom.btnDownloadPdf.addEventListener("click", () => {
+  if (latestResult) exportResultPdf(latestResult);
+});
+
+function exportResultPdf(res) {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    showStartError("Library PDF belum termuat. Periksa koneksi internet lalu coba lagi.");
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const w = doc.internal.pageSize.getWidth();
+
+  doc.setFillColor(30, 64, 175);
+  doc.rect(0, 0, w, 28, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.text("PEMBAHASAN SIMULASI CAT TKP HOTS (45 SOAL)", w / 2, 12, { align: "center" });
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9.5);
+  doc.text("Ringkasan Skor 6 Aspek BKN, Bobot Opsi (1-5), & Pembahasan Lengkap", w / 2, 20, { align: "center" });
+
+  doc.setTextColor(15, 23, 42);
+  doc.autoTable({
+    startY: 35,
+    theme: "grid",
+    styles: { fontSize: 9, cellPadding: 3 },
+    headStyles: { fillColor: [241, 245, 249], textColor: [30, 64, 175], fontStyle: "bold" },
+    head: [["Peserta", "Ringkasan Nilai"]],
+    body: [[
+      `Nama: ${res.participant.nama}\nKontak: ${res.participant.kontak}\nInstansi: ${res.participant.instansi}\nWaktu: ${res.timestamp}`,
+      `Skor: ${res.totalScore} / ${res.maxScore}\nPassing Grade: ${CONFIG.PASSING_GRADE}\nStatus: ${res.statusText}\nTerjawab: ${res.answeredCount}/45 (${res.durasi})`
+    ]]
+  });
+
+  const aspectBody = Object.entries(res.aspekStats).map(([aspek, st]) => {
+    const pct = Math.round((st.score / st.maxScore) * 100);
+    return [aspek, `${st.count}`, `${st.score} / ${st.maxScore}`, `${pct}%`];
+  });
+
+  doc.autoTable({
+    startY: doc.lastAutoTable.finalY + 6,
+    theme: "striped",
+    styles: { fontSize: 8.8, cellPadding: 2.6 },
+    headStyles: { fillColor: [30, 64, 175], textColor: 255, fontStyle: "bold" },
+    head: [["Aspek TKP", "Soal", "Skor", "Persentase"]],
+    body: aspectBody
+  });
+
+  const detailBody = res.details.map((it) => {
+    const pickedStr = it.userOpt ? `${it.userOpt.label} (Skor ${it.userOpt.skor})` : "Kosong (Skor 0)";
+    const opsiStr = it.opsi.map((o) => `${o.label} [${o.skor}]: ${o.text}`).join("\n");
+    return [
+      String(it.id),
+      `[${it.aspek}]\n${it.soal}\n\nOpsi & Bobot:\n${opsiStr}\n\nJawaban Anda: ${pickedStr} | Terbaik: ${it.bestOpt.label} (Skor 5)\nPembahasan: ${it.pembahasan}`
+    ];
+  });
+
+  doc.autoTable({
+    startY: doc.lastAutoTable.finalY + 8,
+    theme: "grid",
+    styles: { fontSize: 8.3, cellPadding: 3, overflow: "linebreak", valign: "top" },
+    columnStyles: { 0: { cellWidth: 11, halign: "center", fontStyle: "bold" }, 1: { cellWidth: "auto" } },
+    headStyles: { fillColor: [30, 64, 175], textColor: 255, fontStyle: "bold" },
+    head: [["No", "Soal, Opsi & Bobot Skor, serta Pembahasan"]],
+    body: detailBody,
+    didDrawPage: (data) => {
+      const totalPages = doc.internal.getNumberOfPages();
+      doc.setFontSize(8);
+      doc.setTextColor(100);
+      doc.text(`Hal. ${data.pageNumber} / ${totalPages}`, w / 2, doc.internal.pageSize.getHeight() - 7, { align: "center" });
+    }
+  });
+
+  const slug = res.participant.nama.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 24) || "Peserta";
+  doc.save(`Pembahasan_TKP_HOTS_${slug}.pdf`);
+}
+
+switchScreen("start");
+  </script>
 </body>
 </html>
